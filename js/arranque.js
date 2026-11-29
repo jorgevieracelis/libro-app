@@ -19,7 +19,9 @@ async function boot(){
     }catch(e){ /* si falla, la app sigue; el cumplimiento se activa solo cuando está verificado */ }
     auth=AU.getAuth(fbApp);
     /* Copia local de los datos en el teléfono (funciona sin internet y se sincroniza al volver). */
-    try{ db=FS.initializeFirestore(fbApp,{localCache:FS.persistentLocalCache({tabManager:FS.persistentMultipleTabManager()})}); }
+    /* experimentalAutoDetectLongPolling: en algunas redes/teléfonos la conexión en tiempo real queda colgada sin dar error;
+       así la app lo detecta y cambia sola a otro modo de conexión (la pantalla «Sigue cargando…» no se quedaba nunca). */
+    try{ db=FS.initializeFirestore(fbApp,{localCache:FS.persistentLocalCache({tabManager:FS.persistentMultipleTabManager()}),experimentalAutoDetectLongPolling:true}); }
     catch(e){ db=FS.getFirestore(fbApp); }
     netSync(); netUI();
   }catch(e){

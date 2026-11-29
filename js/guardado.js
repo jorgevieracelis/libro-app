@@ -4,7 +4,7 @@
 let months={}, cur=null, tab='resumen';
 let ready=false, inflight=null, saving=false, saveTimer=null, retryTimer=null, pendingRender=false;
 const dirty=new Set();
-let fbApp=null, auth=null, db=null, FS=null, AU=null, unsub=null, me=null, loadTimer=null, cacheTimer=null;
+let fbApp=null, auth=null, db=null, FS=null, AU=null, unsub=null, me=null, loadTimer=null, loadRetryTimer=null, cacheTimer=null;
 /* ---------- Sin conexión ---------- */
 let netPend=false;
 function netUI(){
@@ -146,7 +146,7 @@ function onRemote(map,definitive){
     changed=true;
   }
   if(!ready && definitive){
-    ready=true; clearTimeout(loadTimer); restorePend(); if(!cur){ const all=Object.keys(months).sort(); cur=all.length?all[all.length-1]:null; } setView('app'); changed=true; setStatus('ready'); loadPapelera(); loadAhorro(); loadCatalogo(); startNotas(); loadExtras();
+    ready=true; clearTimeout(loadTimer); clearTimeout(loadRetryTimer); { const lb=document.getElementById('loadingBtn'); if(lb) lb.remove(); } restorePend(); if(!cur){ const all=Object.keys(months).sort(); cur=all.length?all[all.length-1]:null; } setView('app'); changed=true; setStatus('ready'); loadPapelera(); loadAhorro(); loadCatalogo(); startNotas(); loadExtras();
     if(dirty.size) flush();
   }
   if(changed && ready) safeRender();
@@ -201,8 +201,16 @@ async function startData(){
 function startData0(){
   ready=false; months={}; cur=null; dirty.clear(); Object.keys(baseMes).forEach(k=>delete baseMes[k]); unwatchLive();
   setView('loading'); $('#loadingMsg').textContent='Cargando tus datos…'; $('#loadingErr').textContent='';
-  clearTimeout(loadTimer);
+  clearTimeout(loadTimer); { const lb=document.getElementById('loadingBtn'); if(lb) lb.remove(); }
   loadTimer=setTimeout(()=>{ if(!ready) $('#loadingMsg').textContent='Sigue cargando… revisa tu conexión a internet.'; },8000);
+  /* Si después de 20 s sigue igual, se ofrece un botón para reintentar (antes quedaba sin salida). */
+  clearTimeout(loadRetryTimer);
+  loadRetryTimer=setTimeout(()=>{
+    if(ready||$('#loading').hidden||$('#loadingBtn')) return;
+    const b=el('button','btn'); b.id='loadingBtn'; b.type='button'; b.textContent='Reintentar'; b.style.marginTop='14px';
+    b.addEventListener('click',()=>{ b.remove(); startData(); });
+    $('#loading').append(b);
+  },20000);
   unsub=FS.onSnapshot(mesesCol(),snap=>{
     const map={};
     snap.docs.forEach(d=>{ map[d.id]=JSON.parse(JSON.stringify(d.data())); });
@@ -231,7 +239,7 @@ function startData0(){
 }
 function stopData(){ e2eKey=null; e2eKeyHogar=null; e2eReintento=0; clearTimeout(e2eMigTimer);
   if(unsub){ try{unsub();}catch(e){} unsub=null; }
-  clearTimeout(loadTimer); clearTimeout(saveTimer); clearTimeout(retryTimer); retryTimer=null;
+  clearTimeout(loadTimer); clearTimeout(loadRetryTimer); clearTimeout(saveTimer); clearTimeout(retryTimer); retryTimer=null;
   setMoneda('ARS'); setPeriodo('quincenal'); stopNotas(); calSel=null; calY=null; calVista='mes'; months={}; papelera=[]; catalogo=new Map(); ahorro={ahorrado:null,cotizacion:null,meta:null,fechaMeta:''}; extras={presupuesto:{},deudas:[],metas:[],repetidos:[],comercios:[],ops:[],recurrentes:[],extraDeuda:null,orden:'bola',feBase:null,feMeses:3,cpPersonas:[],cpGastos:[],cpPagos:[]}; presuExtra.clear(); baseExtras=null; unwatchLive(); cur=null; ready=false; dirty.clear(); Object.keys(baseMes).forEach(k=>delete baseMes[k]); hogarId=null; hogarInfo=null; $('#main').replaceChildren(); closeModal();
 }
 
