@@ -146,7 +146,7 @@ function onRemote(map,definitive){
     changed=true;
   }
   if(!ready && definitive){
-    ready=true; clearTimeout(loadTimer); clearTimeout(loadRetryTimer); { const lb=document.getElementById('loadingBtn'); if(lb) lb.remove(); } restorePend(); if(!cur){ const all=Object.keys(months).sort(); cur=all.length?all[all.length-1]:null; } setView('app'); changed=true; setStatus('ready'); loadPapelera(); loadAhorro(); loadCatalogo(); startNotas(); loadExtras();
+    ready=true; clearTimeout(loadTimer); clearTimeout(loadRetryTimer); { const lb=document.getElementById('loadingBtn'); if(lb) lb.remove(); } restorePend(); if(!cur){ const all=Object.keys(months).sort(); cur=all.length?all[all.length-1]:null; } setView('app'); changed=true; setStatus('ready'); if(cfgFalta) setTimeout(cfgPedir,800); loadPapelera(); loadAhorro(); loadCatalogo(); startNotas(); loadExtras();
     if(dirty.size) flush();
   }
   if(changed && ready) safeRender();
@@ -177,11 +177,15 @@ async function loadMoneda(rapido){
   if(!rapido){ setMoneda('ARS'); setPeriodo('quincenal'); }
   const ck='lfh.cfg.'+hogarId; let d=null;
   try{
-    const s=await Promise.race([FS.getDoc(monedaRef()), new Promise((_,rj)=>setTimeout(()=>rj(new Error('tiempo')),rapido?15000:5000))]);
+    const s=await Promise.race([FS.getDoc(monedaRef()), new Promise((_,rj)=>setTimeout(()=>rj(new Error('tiempo')),rapido?15000:10000))]);
     if(s.exists()){ d=s.data(); try{ localStorage.setItem(ck,JSON.stringify({moneda:d.moneda,periodo:d.periodo})); }catch(e){} }
+    else if(!(s.metadata&&s.metadata.fromCache)){ cfgFalta=true; if(ready) cfgPedir(); }   /* el servidor confirma que este hogar nunca guardó su moneda y modalidad */
   }catch(e){
     if(rapido) return;
     try{ d=JSON.parse(localStorage.getItem(ck)||'null'); }catch(e2){}
+    /* Sin respuesta y sin copia guardada: se abre igual, pero se sigue pidiendo la configuración por detrás
+       y, cuando llega, se corrige la pantalla (antes se quedaba para siempre en pesos y quincenal). */
+    if(!d){ setTimeout(()=>loadMoneda(true),1500); }
   }
   if(d){
     const m0=moneda&&moneda.c, p0=periodo;
@@ -189,8 +193,29 @@ async function loadMoneda(rapido){
     if(rapido && ((moneda&&moneda.c)!==m0||periodo!==p0) && cur && months[cur]) render();
   }
 }
+let cfgFalta=false;
+/* Hogar que quedó sin moneda ni modalidad guardadas (por ejemplo, si la creación se cortó a medias): se las pregunta, una sola vez. */
+function cfgPedir(){
+  if(!cfgFalta||!ready||!months||document.getElementById('cfgPedirBox')) return;
+  cfgFalta=false;
+  const body=el('div'); body.id='cfgPedirBox';
+  const p=el('p','hint'); p.textContent='Tu hogar todavía no tiene elegida la moneda ni cómo organizas tus gastos. Elígelas ahora; después las puedes cambiar en Más → Opciones.';
+  const l1=el('label'); l1.textContent='Moneda'; const sm=el('select');
+  MONEDAS.forEach(m=>{ const o=el('option'); o.value=m.c; o.textContent=m.n+' ('+m.c+')'; if(m.c===(typeof monedaPorDefecto==='function'?monedaPorDefecto():moneda.c)) o.selected=true; sm.append(o); });
+  const l2=el('label'); l2.textContent='¿Cada cuánto cobras?'; const sp=el('select');
+  PERIODO_OPC.forEach(([k,txt])=>{ const o=el('option'); o.value=k; o.textContent=txt; if(k===periodo) o.selected=true; sp.append(o); });
+  body.append(p,l1,sm,l2,sp);
+  modal('Elige tu moneda y modalidad',body,[{label:'Guardar',cls:'primary',onClick:()=>{
+    setMoneda(sm.value); setPeriodo(sp.value);
+    saveMoneda(sm.value).then(ok=>{ if(ok){ render(); toast('Listo: moneda y modalidad guardadas'); } else cfgFalta=true; });
+  }}]);
+}
 async function saveMoneda(code){
-  try{ await FS.setDoc(monedaRef(),{moneda:code,periodo:periodo,actualizado:Date.now()}); return true; }
+  try{
+    await FS.setDoc(monedaRef(),{moneda:code,periodo:periodo,actualizado:Date.now()});
+    /* Se guarda también en el teléfono, para que la próxima vez abra al instante con tu moneda y modalidad. */
+    try{ localStorage.setItem('lfh.cfg.'+hogarId,JSON.stringify({moneda:code,periodo:periodo})); }catch(e){}
+    return true; }
   catch(e){ toast('No se pudo guardar la moneda'); return false; }
 }
 async function startData(){
