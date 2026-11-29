@@ -76,7 +76,7 @@ $('#nhCrear').addEventListener('click',async()=>{
   if(!navigator.onLine){ err.textContent='Para crear tu hogar y activar el cifrado necesitas conexión a internet.'; return; }
   btn.disabled=true; btn.textContent='Creando…';
   try{ await createHogar($('#nhNombre').value); setPeriodo($('#nhPeriodo').value); e2eClaveInicial=a; await e2eAsegurar(); await saveMoneda($('#nhMoneda').value); startData(); }
-  catch(e){ e2eClaveInicial=null; err.textContent='No se pudo crear el hogar ('+((e&&e.code)||'error')+').'; }
+  catch(e){ e2eClaveInicial=null; err.textContent=(e&&e.usuario)?e.message:'No se pudo crear el hogar ('+((e&&e.code)||'error')+').'; }
   finally{ btn.disabled=false; btn.textContent='Crear mi hogar'; }
 });
 $('#nhSalir').addEventListener('click',()=>{ if(auth) AU.signOut(auth); });

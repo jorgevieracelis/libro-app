@@ -33,6 +33,32 @@ async function boot(){
     else { const hPrev=hogarId; me=null; stopData(); if(hPrev) e2eBorrarLlave(hPrev); if(lockCfg){ lkStore(null); } lkOcultar(); $('#lockCfg').hidden=true; setView('login'); }
   });
 }
+/* ¿Este hogar ya tiene meses guardados? (se cuenta sin descifrar) */
+async function hogarTieneDatos(id){
+  try{
+    const raw=e2eRawFS||FS;
+    const s=await Promise.race([raw.getDocs(raw.collection(db,'hogares',id,'meses')), new Promise((_,rj)=>setTimeout(()=>rj(new Error('tiempo')),6000))]);
+    return !s.empty;
+  }catch(e){ return false; }
+}
+/* Si la cuenta tiene más de un hogar (por haberlo creado dos veces con mala conexión), se queda con el que tiene datos:
+   primero el que ya estaba recordado en este teléfono, si tiene datos; si no, el primero que los tenga. */
+async function elegirHogar(docs,previo){
+  if(docs.length<2) return docs[0];
+  const orden=[...docs].sort((a,b)=>(b.id===previo?1:0)-(a.id===previo?1:0));
+  for(const d of orden){ if(await hogarTieneDatos(d.id)) return d; }
+  return orden[0];
+}
+/* No se pudo saber si ya tienes hogar (conexión lenta o caída): NO se ofrece «crear hogar» (se crearía uno duplicado y vacío). */
+function hogarSinRespuesta(){
+  setView('loading');
+  $('#loadingMsg').textContent='No pudimos conectar con tu hogar. Revisa tu conexión a internet.';
+  $('#loadingErr').textContent='';
+  const ant=document.getElementById('loadingBtn'); if(ant) ant.remove();
+  const b=el('button','btn'); b.id='loadingBtn'; b.type='button'; b.textContent='Reintentar'; b.style.marginTop='14px';
+  b.addEventListener('click',()=>{ b.remove(); resolveHogar(); });
+  $('#loading').append(b);
+}
 /* Con el hogar ya recordado en este teléfono la app abre al instante y lo confirma con el servidor por detrás (antes esperaba hasta 8 s). */
 async function confirmarHogar(idPrevio){
   if(!navigator.onLine) return;
@@ -41,7 +67,7 @@ async function confirmarHogar(idPrevio){
     const snap=await Promise.race([FS.getDocs(q), new Promise((_,rj)=>setTimeout(()=>rj(new Error('tiempo')),15000))]);
     if(!snap||snap.metadata&&snap.metadata.fromCache) return;
     if(snap.empty){ try{ localStorage.removeItem(hogarCacheKey()); }catch(e){} if(hogarId===idPrevio) location.reload(); return; }
-    const d=snap.docs[0];
+    const d=await elegirHogar(snap.docs,idPrevio);
     if(d.id!==idPrevio){ try{ localStorage.setItem(hogarCacheKey(),JSON.stringify({id:d.id,info:d.data()})); }catch(e){} location.reload(); return; }
     if(hogarId===idPrevio){ hogarInfo=d.data(); try{ localStorage.setItem(hogarCacheKey(),JSON.stringify({id:hogarId,info:hogarInfo})); }catch(e){} }
   }catch(e){ /* sin respuesta: se sigue con lo guardado */ }
@@ -60,7 +86,7 @@ async function resolveHogar(){
     }catch(e){ snap=null; }
   }
   if(snap && !snap.empty){
-    const d=snap.docs[0];
+    const d=await elegirHogar(snap.docs,null);
     hogarId=d.id; hogarInfo=d.data(); marca('hogar (servidor)'); splashFase(70,'Cargando tus datos…');
     try{ localStorage.setItem(hogarCacheKey(),JSON.stringify({id:hogarId,info:hogarInfo})); }catch(e){}
     startData();
@@ -73,6 +99,7 @@ async function resolveHogar(){
       if(c && c.id){ hogarId=c.id; hogarInfo=c.info||{}; startData(); return; }
     }catch(e){}
   }
+  if(!snap || (snap.empty && snap.metadata && snap.metadata.fromCache)){ hogarSinRespuesta(); return; }
   showNoHogar();
 }
 function showNoHogar(){

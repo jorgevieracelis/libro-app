@@ -292,6 +292,15 @@ async function joinHogarByCode(rawCode){
   try{ const hSnap=await FS.getDoc(FS.doc(db,'hogares',hId)); hogarInfo=hSnap.data(); }catch(e){}
 }
 async function createHogar(nombre){
+  /* Antes de crear uno nuevo se comprueba que esta cuenta no tenga ya un hogar (con mala conexión se creaban duplicados vacíos). */
+  let ya=null;
+  try{
+    const q=FS.query(FS.collection(db,'hogares'), FS.where('miembros','array-contains',me.uid));
+    const sn=await Promise.race([FS.getDocs(q), new Promise((_,rj)=>setTimeout(()=>rj(new Error('tiempo')),10000))]);
+    if(sn.metadata&&sn.metadata.fromCache) throw new Error('cache');
+    if(!sn.empty) ya=await elegirHogar(sn.docs,null);
+  }catch(e){ const er=new Error('No pudimos comprobar tu conexión y no se creó el hogar. Prueba de nuevo en unos segundos.'); er.usuario=true; throw er; }
+  if(ya){ hogarId=ya.id; hogarInfo=ya.data(); try{ localStorage.setItem(hogarCacheKey(),JSON.stringify({id:hogarId,info:hogarInfo})); }catch(e){} return; }
   const hogarRef=FS.doc(FS.collection(db,'hogares'));
   const codigoHogar=genCode(8);
   const info={nombre:String(nombre||'').trim()||'Mi hogar', creadoPor:me.uid, miembros:[me.uid], codigoHogar};
