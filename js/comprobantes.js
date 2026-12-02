@@ -181,7 +181,23 @@ async function imagenParaOcr(file){
   const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(bmp.width*k)); c.height=Math.max(1,Math.round(bmp.height*k));
   const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(bmp,0,0,c.width,c.height);
   if(bmp.close) bmp.close();
+  try{ mejorarParaOcr(g,c.width,c.height); }catch(e){}
   return c;
+}
+/* Escala de grises + contraste (y se invierte si es una captura en modo oscuro): el lector acierta bastante más */
+function mejorarParaOcr(g,w,h){
+  const im=g.getImageData(0,0,w,h), d=im.data, n=w*h, hist=new Uint32Array(256);
+  for(let i=0,k=0;i<n;i++,k+=4){ const y=(d[k]*299+d[k+1]*587+d[k+2]*114)/1000|0; d[k]=y; hist[y]++; }
+  let acc=0,lo=0,hi=255; const t1=n*0.02,t2=n*0.98;
+  for(let v=0;v<256;v++){ acc+=hist[v]; if(acc<t1) lo=v; if(acc<=t2) hi=v; }
+  if(hi-lo<30){ lo=0; hi=255; }
+  let sum=0; for(let v=0;v<256;v++) sum+=v*hist[v];
+  const oscuro=(sum/n)<110, esc=255/(hi-lo);
+  for(let i=0,k=0;i<n;i++,k+=4){
+    let y=(d[k]-lo)*esc; y=y<0?0:(y>255?255:y); if(oscuro) y=255-y;
+    d[k]=d[k+1]=d[k+2]=y;
+  }
+  g.putImageData(im,0,0);
 }
 async function leerComprobante(file){
   try{

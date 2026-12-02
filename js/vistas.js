@@ -82,6 +82,17 @@ function payBtn(row){
   b.addEventListener('click',()=>{ row.pagado=row.pagado!==true; render(); markDirty(); });
   return b;
 }
+/* Compras rápidas (＋) con nota: ícono 📝 junto al concepto que abre y cierra una cajita con lo que se compró (se puede editar) */
+function notaPlegable(row,d,cn){
+  cn.classList.add('conNota');
+  const b=el('button','notaBtn'); b.type='button'; b.textContent='📝'; b.title='Ver o editar qué se compró'; b.setAttribute('aria-label','Ver o editar la nota de esta compra'); b.setAttribute('aria-expanded','false');
+  const p=el('div','rowNota'); p.hidden=true;
+  const ta=el('textarea'); ta.rows=2; ta.maxLength=200; ta.value=row.nota||''; ta.placeholder='¿Qué compraste?'; ta.setAttribute('aria-label','Nota de la compra');
+  ta.addEventListener('change',()=>{ const v=ta.value.trim(); if(v) row.nota=v; else delete row.nota; markDirty(); });
+  p.append(ta);
+  b.addEventListener('click',()=>{ const abrir=p.hidden; p.hidden=!abrir; b.setAttribute('aria-expanded',String(abrir)); b.classList.toggle('on',abrir); if(abrir) ta.focus(); });
+  cn.append(b); d.append(p);
+}
 function catRow(q,sec,row){
   const d=el('div','row r3'+(isBlank(row,sec)?' blank':''));
   const pd=el('span','pdelta'); pd.hidden=true; const pintar=()=>prPintarDelta(pd,sec,row.n,row.m);   /* ▲ rojo / ▼ verde contra la vez anterior */
@@ -91,6 +102,7 @@ function catRow(q,sec,row){
   const cp=el('div','c-p'); cp.append(payBtn(row));
   const cx=el('div','c-x'); cx.append(dupBtn(()=>duplicateRow(q,sec,row)), delBtn(()=>removeRow(q,sec,row.id)));
   d.append(cn,cc,cm,cp,cx);
+  if(sec==='anticipados'&&row.nota) notaPlegable(row,d,cn);
   return d;
 }
 function retiroPickSelect(q,onPick){
@@ -294,7 +306,8 @@ function renderSearchResults(term,host){
       ['ingresos','ingresosVar','egresos','anticipados','fondo','retiro','tarjeta'].forEach(sec=>{
         (qd[sec]||[]).forEach(r=>{
           if(isBlank(r,sec)) return;
-          if(String(r.n||'').toLowerCase().includes(term)) out.push({mId,q,sec,n:r.n,m:num(r.m)});
+          const nt=String(r.nota||'');
+          if(String(r.n||'').toLowerCase().includes(term)||nt.toLowerCase().includes(term)) out.push({mId,q,sec,n:r.n,m:num(r.m),nota:nt});
         });
       });
     });
@@ -304,7 +317,8 @@ function renderSearchResults(term,host){
     '<div class="searchRow"><span class="searchWhen">'+monthLabel(r.mId)+' · '+qname(r.q)+'</span>'+
     '<span class="searchName">'+(esc(r.n)||'—')+'</span>'+
     '<span class="tag">'+(secLabel[r.sec]||'Plataforma')+'</span>'+
-    '<span class="searchAmt">'+cf.format(r.m)+'</span></div>'
+    '<span class="searchAmt">'+cf.format(r.m)+'</span></div>'+
+    (r.nota?'<div class="searchNota">📝 '+esc(r.nota)+'</div>':'')
   ).join('');
   host.innerHTML = rows + (out.length>60?'<p class="small">Mostrando los primeros 60 resultados.</p>':'');
 }

@@ -2,8 +2,18 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.14.0';
+const APP_VERSION='2.16.0';
 const NOVEDADES=[
+ {v:'2.16.0', fecha:'1 dic 2026', items:[
+  'Cuadros desplegables en toda la app: toca el título de un cuadro para plegarlo o abrirlo (el total sigue a la vista) y la app recuerda tu decisión. En Más → Opciones → Apariencia puedes elegir «Recuadros fijos» si los prefieres siempre abiertos, o usar «Abrir todos» y «Plegar todos». El versículo del día no se pliega',
+  'Libro: las líneas que escribes en Ingresos y Egresos quedan dentro de un recuadro de color, igual que las de Plataformas',
+  'Compras: nueva lupa 🔍 junto a las quincenas (o semanas) para buscar un producto en la lista donde estás o en todo el mes; al tocar un resultado te lleva a esa línea'
+ ]},
+ {v:'2.15.0', fecha:'1 dic 2026', items:[
+  'Compra rápida (botón ＋): nuevo recuadro «Nota» para anotar qué compraste. En el Libro, esa compra muestra un ícono 📝 que abre y cierra la nota (y se puede editar); el buscador también encuentra por la nota',
+  'Cargar comprobante: ahora hay dos botones, «Tomar foto» (abre la cámara) y «Elegir archivo» (foto o PDF); lee mejor las capturas en modo oscuro y muestra el monto solo con coma decimal',
+  'Ojito 👁 en todos los campos de clave y PIN para ver lo que escribes y corregir sin borrar todo'
+ ]},
  {v:'2.14.0', fecha:'20 nov 2026', items:[
   'Nueva sección «Asistentes» (Más → Asistentes) con 7 herramientas que usan lo que ya cargaste: Fondo de emergencia (cuántos meses de gastos tienes cubiertos), Simulador «¿y si…?», Gastos compartidos (quién le debe a quién), Suscripciones (todo lo que se cobra solo), Reporte del mes (PDF, imagen o texto), Alertas de gasto inusual y Largo plazo',
   'Metas y deudas: cada meta dice si vas adelantado o atrasado y cuánto ahorrar por quincena; las deudas se comparan lado a lado (bola de nieve contra avalancha) y puedes elegir tu estrategia',

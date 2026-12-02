@@ -44,6 +44,7 @@ function renderSidebar(){
           s.addEventListener('click',()=>{ tab=k; showTab(); window.scrollTo(0,0); });
           sub.append(s);
         });
+        if(it.g==='compras'){ const bb=el('button'); bb.type='button'; bb.textContent='🔍 Buscar producto'; bb.addEventListener('click',()=>buscarProducto()); sub.append(bb); }
         sb.append(sub);
       }
     });

@@ -248,6 +248,7 @@ function renderCompras(q){
   v.replaceChildren();
   const c=el('section','card'); c.dataset.sec='compras';
   const h=el('header'); const h2=el('h2'); h2.textContent='Compras super/otros · '+qname(q); const tot=el('span','tot'); h.append(h2,tot); c.append(h);
+  if(QS.length===1){ const lu=el('button','btn'); lu.type='button'; lu.textContent='🔍'; lu.title='Buscar un producto'; lu.setAttribute('aria-label','Buscar un producto'); lu.style.cssText='padding:2px 10px'; lu.addEventListener('click',e=>{ e.stopPropagation(); buscarProducto(); }); h.insertBefore(lu,tot); }
   const hint=el('p','hint'); hint.innerHTML='Arma tu lista antes de salir: elige artículos de <b>Mi lista</b> o escribe uno nuevo (queda guardado para la próxima). Escribe el precio de <b>una</b> unidad y elige cuántas llevas (1 a 12): la lista suma precio × unidades. Al tildar ✓ como comprado, el precio unitario pasa a ser el "último precio" de ese artículo en esa cadena. Es solo una lista: <b>no se resta del balance</b>.'; c.append(hint);
   c.append(el('div','cresumen'));
   const head=el('div','chead'); ['Producto','Cadena','Unid.','Precio unidad','Último / total','✓',''].forEach(t=>{ const s=el('span'); s.textContent=t; head.append(s); }); c.append(head);
@@ -835,3 +836,60 @@ function renderCal(focusInput){
   if(focusInput) inp.focus();
 }
 
+
+/* ---------- Buscar un producto en las listas de Compras (botón 🔍 junto a las quincenas/semanas) ---------- */
+function buscarProducto(){
+  if(!cur||!months[cur]) return;
+  const qAct=(typeof tab==='string'&&/^c\d$/.test(tab)&&QS.includes('q'+tab.slice(1)))?'q'+tab.slice(1):QS[0];
+  const body=el('div'); body.style.cssText='display:grid; gap:8px';
+  const inp=el('input','txt'); inp.type='search'; inp.placeholder='Escribe el producto…'; inp.setAttribute('aria-label','Buscar producto'); inp.autocomplete='off'; inp.style.width='100%';
+  body.append(inp);
+  let todo=false;
+  if(QS.length>1){
+    const lab=el('label'); lab.style.cssText='display:flex; gap:8px; align-items:center; font-weight:400; font-size:13px';
+    const cb=el('input'); cb.type='checkbox'; cb.style.cssText='width:20px; height:20px; flex:none';
+    cb.addEventListener('change',()=>{ todo=cb.checked; pintar(); });
+    lab.append(cb,'Buscar en todo el mes (no solo en '+qname(qAct)+')'); body.append(lab);
+  }
+  const info=el('p','small'); info.style.margin='0'; const res=el('div'); res.style.cssText='display:grid; gap:6px; max-height:46vh; overflow:auto';
+  body.append(info,res);
+  const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  function pintar(){
+    res.replaceChildren();
+    const palabras=norm(inp.value).split(/\s+/).filter(Boolean);
+    if(!palabras.length){ info.textContent='Busca en la lista de '+(todo?'todo el mes':qname(qAct))+'.'; return; }
+    const out=[];
+    (todo?QS:[qAct]).forEach(q=>{
+      ((months[cur][q]||{}).compras||[]).forEach(r=>{
+        if(!String(r.n||'').trim()) return;
+        const t=norm(r.n+' '+(r.cadena==='Otros'?r.otra:r.cadena));
+        if(palabras.every(w=>t.includes(w))) out.push({q,r});
+      });
+    });
+    let suma=0; out.forEach(o=>{ if(o.r.m!=null) suma+=o.r.m*(o.r.u||1); });
+    info.textContent=out.length?(out.length+' resultado'+(out.length>1?'s':'')+(suma>0?' · suma '+cf.format(suma):'')):'No encontré ese producto'+(QS.length>1&&!todo?' en '+qname(qAct)+'. Prueba «Buscar en todo el mes».':'.');
+    out.slice(0,60).forEach(({q,r})=>{
+      const b=el('button','btn'); b.type='button'; b.style.cssText='display:flex; justify-content:space-between; gap:10px; text-align:left; align-items:center; width:100%';
+      const iz=el('span'); iz.style.cssText='min-width:0; display:grid';
+      const nm=el('b'); nm.textContent=(r.ok?'✓ ':'')+r.n; nm.style.cssText='overflow:hidden; text-overflow:ellipsis';
+      const sm=el('small'); sm.textContent=[(r.cadena==='Otros'?r.otra:r.cadena),(todo&&QS.length>1?qname(q):''),(r.u>1?r.u+' unidades':'')].filter(Boolean).join(' · ');
+      iz.append(nm); if(sm.textContent) iz.append(sm);
+      const mo=el('span'); mo.textContent=r.m!=null?cf.format(r.m*(r.u||1)):'—'; mo.style.cssText='font-weight:700; white-space:nowrap';
+      b.append(iz,mo);
+      b.addEventListener('click',()=>{ closeModal(); irAProducto(q,r.id); });
+      res.append(b);
+    });
+  }
+  inp.addEventListener('input',pintar); pintar();
+  modal('Buscar producto',body,[{label:'Cerrar'}]);
+  setTimeout(()=>inp.focus(),60);
+}
+/* Va a la lista que tiene el producto, lo muestra y lo resalta un momento */
+function irAProducto(q,id){
+  tab='c'+q.slice(1); showTab(); window.scrollTo(0,0);
+  setTimeout(()=>{
+    const d=[...document.querySelectorAll('#view-c'+q.slice(1)+' .crow')].find(x=>x._row&&x._row.id===id); if(!d) return;
+    const c=d.closest('.card'); if(c) c.classList.remove('plg-cerrado');
+    d.scrollIntoView({block:'center',behavior:'smooth'}); d.classList.add('crowFlash'); setTimeout(()=>d.classList.remove('crowFlash'),2600);
+  },150);
+}

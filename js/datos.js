@@ -49,6 +49,8 @@ function setMoneda(code){
 setMoneda('ARS');
 const cf={format:v=>{ const x=(typeof v==='number'&&isFinite(v))?v:0; return (x<0?'-':'')+moneda.s+' '+monedaNF.format(Math.abs(x)); }};
 const fmt=v=>v==null?'':nf.format(v);
+/* Monto para un campo de texto al leer un comprobante: sin puntos de miles y con coma decimal (1500,5) */
+const fmtPlano=v=>(typeof v==='number'&&isFinite(v))?String(Math.round(v*100)/100).replace('.',','):'';
 const num=v=>(typeof v==='number'&&isFinite(v))?v:0;
 const monthLabel=id=>{const p=id.split('-'); return MESES[Number(p[1])-1]+' '+p[0];};
 function parseMoney(s){
@@ -57,8 +59,10 @@ function parseMoney(s){
   if(s.indexOf(',')>=0 && s.indexOf('.')>=0){
     if(s.lastIndexOf(',')>s.lastIndexOf('.')) s=s.replace(/\./g,'').replace(',','.'); else s=s.replace(/,/g,'');
   }
+  else if(/^-?\d{1,3}(,\d{3}){2,}$/.test(s)) s=s.replace(/,/g,'');     /* 1,500,000 */
   else if(s.indexOf(',')>=0) s=s.replace(/\./g,'').replace(',','.');
   else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+  else if(/^-?\d{1,3}(\.\d{3})+\.\d{1,2}$/.test(s)){ const k=s.lastIndexOf('.'); s=s.slice(0,k).replace(/\./g,'')+'.'+s.slice(k+1); }   /* 1.500.50 (el lector confundió la coma con punto) */
   const n=Number(s);
   return isFinite(n)?n:NaN;
 }
@@ -109,6 +113,7 @@ function normRow(r,sec){
   const o={id:String(r.id||uid()), n:capIni(r.n), m:(typeof r.m==='number'&&isFinite(r.m))?r.m:null};
   if(sec==='plataformas'){ o.r=r.r!==false; o.pagado=r.pagado===true; }
   if(sec==='egresos'||sec==='anticipados'){ o.cat=normCat(r.cat); o.pagado=r.pagado===true; }
+  if(sec==='anticipados'){ const nt=String(r.nota==null?'':r.nota).trim().slice(0,200); if(nt) o.nota=nt; }   /* nota de la compra rápida (＋) */
   if(sec==='tarjeta'){
     o.cuotas=(typeof r.cuotas==='number'&&CUOTAS_OPC.includes(r.cuotas))?r.cuotas:1;
     o.valorCuota=(typeof r.valorCuota==='number'&&isFinite(r.valorCuota))?r.valorCuota:null;
@@ -286,3 +291,40 @@ function calc(qd,md){
   return {ingresos,ingresosFijos,ingresosVar,egresos,antic,egresosTotales,fondo,retiro,balance:ingresos-egresosTotales-fondo,platTotal,pct:ingresos>0?egresosTotales/ingresos:0};
 }
 
+/* ---------- Ojito 👁 en todos los campos de clave y PIN: ver u ocultar lo que se escribe ---------- */
+(function(){
+  if(typeof document==='undefined'||typeof MutationObserver==='undefined') return;
+  const OJO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const OJO_NO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.4 18.4 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24M1 1l22 22"/></svg>';
+  const estilos=['border','background','borderRadius','color'];
+  function ocultar(i){
+    if(i.type!=='text'||!i._ojo) return;
+    i.type='password'; estilos.forEach(k=>{ i.style[k]=''; });
+    const b=i._ojo; b.innerHTML=OJO; b.setAttribute('aria-label','Mostrar la clave'); b.title='Mostrar la clave'; b.setAttribute('aria-pressed','false');
+  }
+  function mostrar(i){
+    const cs=getComputedStyle(i), g={}; estilos.forEach(k=>{ g[k]=cs[k]; });
+    i.type='text'; estilos.forEach(k=>{ i.style[k]=g[k]; });      /* conserva el aspecto de campo de clave */
+    const b=i._ojo; b.innerHTML=OJO_NO; b.setAttribute('aria-label','Ocultar la clave'); b.title='Ocultar la clave'; b.setAttribute('aria-pressed','true');
+  }
+  function ponerOjo(i){
+    if(i.dataset.ojo||!i.parentNode) return; i.dataset.ojo='1';
+    const w=document.createElement('span'); w.className='ojoWrap';
+    i.parentNode.insertBefore(w,i); w.append(i);
+    const b=document.createElement('button'); b.type='button'; b.className='ojoBtn'; b.innerHTML=OJO; b.setAttribute('aria-label','Mostrar la clave'); b.title='Mostrar la clave'; b.setAttribute('aria-pressed','false');
+    b.addEventListener('mousedown',e=>e.preventDefault());                 /* el campo no pierde el foco */
+    b.addEventListener('click',()=>{ if(i.type==='password') mostrar(i); else ocultar(i); try{ i.focus(); }catch(e){} });
+    i._ojo=b; w.append(b);
+  }
+  function revisar(raiz){
+    if(!raiz||raiz.nodeType!==1) return;
+    if(raiz.matches&&raiz.matches('input[type="password"]')) ponerOjo(raiz);
+    if(raiz.querySelectorAll) raiz.querySelectorAll('input[type="password"]').forEach(ponerOjo);
+  }
+  function iniciar(){
+    revisar(document.body);
+    new MutationObserver(ms=>{ ms.forEach(m=>m.addedNodes.forEach(revisar)); }).observe(document.body,{childList:true,subtree:true});
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden) document.querySelectorAll('input[data-ojo]').forEach(ocultar); });
+  }
+  if(document.body) iniciar(); else document.addEventListener('DOMContentLoaded',iniciar);
+})();

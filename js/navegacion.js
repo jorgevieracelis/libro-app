@@ -114,12 +114,18 @@ function compraRapida(){
   if(!cur||!months[cur]) return;
   const f=el('div','rapForm');
   const lab=(t,c)=>{ const l=el('label'); l.append(t,c); return l; };
-  /* Comprobante (foto o captura de tu billetera virtual o banco): se lee en el teléfono */
-  const cam=el('button','btn'); cam.type='button'; cam.textContent='📷 Cargar comprobante';
-  const fi=el('input'); fi.type='file'; fi.accept='image/*'; fi.hidden=true;
+  /* Comprobante: foto con la cámara, o archivo (imagen o PDF) del teléfono. Se lee en el teléfono, sin internet */
+  const cam=el('button','btn'); cam.type='button'; cam.textContent='📷 Tomar foto';
+  const arch=el('button','btn'); arch.type='button'; arch.textContent='📎 Elegir archivo (foto o PDF)';
+  const fiCam=el('input'); fiCam.type='file'; fiCam.accept='image/*'; fiCam.setAttribute('capture','environment'); fiCam.hidden=true;
+  const fiArch=el('input'); fiArch.type='file'; fiArch.accept='image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp,.heic,.heif'; fiArch.hidden=true;
   const estado=el('p','small'); estado.setAttribute('role','status'); estado.style.margin='0';
-  cam.addEventListener('click',()=>fi.click());
-  f.append(cam,fi,estado);
+  cam.addEventListener('click',()=>fiCam.click());
+  arch.addEventListener('click',()=>fiArch.click());
+  const botonesComp=el('div'); botonesComp.style.cssText='display:flex; gap:8px; flex-wrap:wrap';
+  botonesComp.append(cam,arch);
+  const verTxt=el('details','small'); verTxt.hidden=true; const vtS=el('summary'); vtS.textContent='Ver lo que leí del comprobante'; const vtP=el('pre'); vtP.style.cssText='white-space:pre-wrap; margin:4px 0 0; max-height:140px; overflow:auto; font-size:12px'; verTxt.append(vtS,vtP);
+  f.append(botonesComp,fiCam,fiArch,estado,verTxt);
   const iN=el('input','txt'); iN.type='text'; iN.placeholder='Ej.: Verdulería'; iN.maxLength=60; iN.autocomplete='off'; iN.setAttribute('aria-label','Concepto');
   const iM=el('input','txt num'); iM.type='text'; iM.inputMode='decimal'; iM.placeholder='Monto'; iM.autocomplete='off'; iM.setAttribute('aria-label','Monto');
   const iF=el('input','txt'); iF.type='date'; iF.setAttribute('aria-label','Fecha');
@@ -139,6 +145,8 @@ function compraRapida(){
   const cR=el('input'); cR.type='checkbox'; cR.checked=true; cR.style.cssText='width:20px; height:20px; flex:none';
   rec.append(cR,'Recordar este comercio y su categoría'); f.append(rec);
   const hint=el('p','small'); hint.textContent='Se guarda como egreso variable ya pagado.'; f.append(hint);
+  const iNota=el('textarea','txt'); iNota.rows=2; iNota.maxLength=200; iNota.placeholder='Ej.: pan, leche y frutas'; iNota.setAttribute('aria-label','Nota: qué compraste'); iNota.style.cssText='width:100%; box-sizing:border-box; font:inherit; resize:vertical';
+  f.append(lab('Nota (qué compraste)',iNota));
   const aplicarConocido=()=>{
     const c=comercioPorNombre(extras.comercios,iN.value);
     if(c&&c.cat&&!sC.value){ sC.value=c.cat; return c; }
@@ -146,18 +154,20 @@ function compraRapida(){
   };
   iN.addEventListener('change',()=>{ const c=aplicarConocido(); if(c&&c.cat) estado.textContent='Ya conozco "'+c.n+'": categoría '+c.cat+'.'; });
   let opLeida='';
-  fi.addEventListener('change',async()=>{
+  const leerArchivo=async(fi)=>{
     const file=fi.files&&fi.files[0]; if(!file) return;
-    cam.disabled=true; estado.textContent='Leyendo el comprobante en tu teléfono… (la primera vez puede tardar un poco)';
+    cam.disabled=true; arch.disabled=true; verTxt.hidden=true;
+    estado.textContent='Leyendo el comprobante en tu teléfono… (la primera vez puede tardar un poco)';
     try{
-      const txt=await leerComprobante(file);
+      const txt=await leerTicketArchivo(file,m=>{ estado.textContent=m; });
       const r=parseComprobante(txt);
+      vtP.textContent=String(txt||'').trim(); verTxt.hidden=!vtP.textContent;
       const partes=[];
-      if(r.monto!=null){ iM.value=fmt(r.monto); partes.push(cf.format(r.monto)); }
+      if(r.monto!=null){ iM.value=fmtPlano(r.monto); partes.push(cf.format(r.monto)); }
       if(r.destino){ iN.value=capIni(r.destino); partes.push(r.destino); }
       if(r.fecha){ iF.value=r.fecha; iF.dispatchEvent(new Event('change')); partes.push(r.fecha.split('-').reverse().join('/')); }
       opLeida=r.op||'';
-      if(!partes.length){ estado.textContent='No pude leer datos claros en esa imagen. Prueba con una captura de pantalla más nítida o completa a mano.'; }
+      if(!partes.length){ estado.textContent='No pude leer datos claros en ese archivo. Prueba con una captura de pantalla más nítida, un PDF, o completa a mano.'; }
       else {
         let m='Leí: '+partes.join(' · ')+'. Revisa y confirma.';
         const c=r.destino?aplicarConocido():null;
@@ -167,10 +177,13 @@ function compraRapida(){
         estado.textContent=m;
       }
     }catch(e){
-      estado.textContent='No se pudo leer la imagen ('+(e&&e.message?e.message:'error')+'). Revisa tu conexión la primera vez o completa a mano.';
+      const heic=/hei[cf]/i.test((file.type||'')+' '+(file.name||''));
+      estado.textContent=heic?'Ese formato de foto (HEIC) no lo puedo leer. Guárdala como JPG o haz una captura de pantalla.':'No se pudo leer el archivo ('+(e&&e.message?e.message:'error')+'). Revisa tu conexión la primera vez o completa a mano.';
     }
-    cam.disabled=false; fi.value='';
-  });
+    cam.disabled=false; arch.disabled=false; fi.value='';
+  };
+  fiCam.addEventListener('change',()=>leerArchivo(fiCam));
+  fiArch.addEventListener('change',()=>leerArchivo(fiArch));
   modal('Compra rápida',f,[
     {label:'Cancelar'},
     {label:'Guardar',cls:'primary',onClick:()=>{
@@ -184,6 +197,7 @@ function compraRapida(){
       let row=arr.find(r=>isBlank(r,'anticipados'));
       if(!row){ row=blank('anticipados'); arr.push(row); }
       row.n=capIni(iN.value.trim())||'Compra rápida'; row.m=m; row.cat=normCat(sC.value); row.pagado=true;
+      { const nt=iNota.value.trim().slice(0,200); if(nt) row.nota=nt; else delete row.nota; }
       padSec(months[mId][q],'anticipados');
       if(mId===cur) renderList(q,'anticipados');
       refreshComputed(); markDirty(mId);

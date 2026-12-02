@@ -112,7 +112,7 @@ function pieInteractivo(host){
   main.addEventListener('pointerdown',e=>{
     if(e.pointerType!=='touch') return;
     const row=e.target.closest&&e.target.closest('.row'); if(!row||row.classList.contains('blank')) return;
-    if(e.target.closest('button,select')) return;
+    if(e.target.closest('button,select,textarea')) return;
     st={row,x:e.clientX,y:e.clientY,dx:0,activo:false,id:e.pointerId};
   },{passive:true});
   main.addEventListener('pointermove',e=>{
@@ -165,7 +165,7 @@ function aparienciaGuardar(t,a){ try{ localStorage.setItem('lfh.tema',t); localS
 function buildApariencia(){
   const c=el('section','card'); c.id='aparienciaCard'; c.style.marginTop='16px';
   const h=el('header'); const t=el('h2'); t.textContent='Apariencia'; h.append(t); c.append(h);
-  const p=el('p','hint'); p.textContent='Elige el tema y el color de la app. Se guarda solo en este teléfono.'; c.append(p);
+  const p=el('p','hint'); p.textContent='Elige el tema, el color y cómo ver los cuadros de la app. Se guarda solo en este teléfono.'; c.append(p);
   let {t:tema,a:acento}=aparienciaLeer();
   const sel=el('select'); sel.setAttribute('aria-label','Tema');
   TEMAS.forEach(([k,n])=>{ const o=el('option'); o.value=k; o.textContent=n; if(k===tema) o.selected=true; sel.append(o); });
@@ -175,6 +175,16 @@ function buildApariencia(){
   GRAFICOS.forEach(([k,n])=>{ const o=el('option'); o.value=k; o.textContent=n; if(k===graficoTipo()) o.selected=true; sg.append(o); });
   sg.addEventListener('change',()=>{ graficoGuardar(sg.value); pieSel=-1; if(cur&&months[cur]&&typeof renderPie==='function') renderPie(months[cur]); });
   const lg=el('label','planLbl'); lg.style.marginTop='8px'; const sgt=el('span','small'); sgt.textContent='Gráfico de egresos por categoría'; lg.append(sgt,sg); c.append(lg);
+  /* Cuadros de la app: desplegables (se pliegan tocando el título) o recuadros fijos */
+  const sq=el('select'); sq.setAttribute('aria-label','Cuadros de la app');
+  [['desplegables','Desplegables (toca el título para plegar)'],['recuadros','Recuadros fijos (siempre abiertos)']].forEach(([k,n])=>{ const o=el('option'); o.value=k; o.textContent=n; if(k===plgModo()) o.selected=true; sq.append(o); });
+  const lq=el('label','planLbl'); lq.style.marginTop='8px'; const sqt=el('span','small'); sqt.textContent='Cuadros de la app'; lq.append(sqt,sq); c.append(lq);
+  const bq=el('div'); bq.style.cssText='display:flex; gap:8px; flex-wrap:wrap; margin:8px 4px 0';
+  const bA=el('button','btn'); bA.type='button'; bA.textContent='Abrir todos'; bA.addEventListener('click',()=>{ plgTodos(false); toast('Todos los cuadros abiertos'); });
+  const bP=el('button','btn'); bP.type='button'; bP.textContent='Plegar todos'; bP.addEventListener('click',()=>{ plgTodos(true); toast('Todos los cuadros plegados'); });
+  bq.append(bA,bP); bq.hidden=plgModo()!=='desplegables';
+  sq.addEventListener('change',()=>{ plgGuardarModo(sq.value); bq.hidden=sq.value!=='desplegables'; });
+  c.append(bq);
   const sc=el('p','small'); sc.style.margin='12px 4px 6px'; sc.textContent='Color'; c.append(sc);
   const fila=el('div'); fila.style.cssText='display:flex; gap:10px; flex-wrap:wrap'; fila.setAttribute('role','group'); fila.setAttribute('aria-label','Color de la app');
   ACENTOS.forEach(([k,n,col])=>{

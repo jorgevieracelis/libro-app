@@ -500,6 +500,32 @@ input.mid{text-align:center}
 .chk span{display:none}
 .x{border:0; background:transparent; color:var(--muted); width:24px; height:24px; border-radius:6px; line-height:1; font-size:16px; padding:0}
 .c-x{display:flex; flex-direction:column; align-items:center; gap:2px}
+.ojoWrap{position:relative; display:block; flex:1 1 auto; min-width:0}
+.ojoWrap input{width:100%; box-sizing:border-box; padding-right:44px}
+.lkBox .ojoWrap input{padding-left:44px}
+.ojoBtn{position:absolute; right:2px; top:50%; transform:translateY(-50%); width:40px; height:40px; border:0; background:transparent; color:var(--muted); display:flex; align-items:center; justify-content:center; border-radius:8px; padding:0; cursor:pointer}
+.ojoBtn:hover,.ojoBtn[aria-pressed="true"]{color:var(--accent)}
+/* Recuadro de color también para las líneas que escribes a mano (como las de Plataformas) */
+.card[data-sec="ingresos"] .list > .row:not(.blank):not(.auto),.card[data-sec="ingresosVar"] .list > .row:not(.blank):not(.auto),.card[data-sec="egresos"] .list > .row:not(.blank):not(.auto),.card[data-sec="anticipados"] .list > .row:not(.blank):not(.auto),.card[data-sec="plataformas"] .list > .row:not(.blank):not(.auto){background:var(--soft); border-radius:8px; border-bottom:0; margin:3px 0; padding:8px 8px}
+/* Cuadros desplegables */
+.plgBtn{display:none}
+body.plgOn .plgBtn{display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; margin:-4px 4px -4px -6px; padding:0; border:0; background:transparent; color:var(--muted); border-radius:8px; vertical-align:middle; cursor:pointer; transition:transform .18s}
+body.plgOn .plgBtn:hover{background:var(--chip); color:var(--accent)}
+body.plgOn .card.plg > header{cursor:pointer}
+body.plgOn .card.plg-cerrado .plgBtn{transform:rotate(-90deg)}
+body.plgOn .card.plg-cerrado > :not(header){display:none !important}
+body.plgOn .card.plg-cerrado{padding-bottom:10px}
+.crowFlash{outline:2px solid var(--accent); outline-offset:-2px; border-radius:8px; animation:crowFl 2.6s ease-out}
+@keyframes crowFl{0%{background:color-mix(in srgb,var(--accent) 30%,transparent)}100%{background:transparent}}
+.tab.tabBuscar{font-size:15px; padding:6px 12px}
+.c-n.conNota{display:flex; align-items:center; gap:4px}
+.c-n.conNota input{flex:1 1 auto; min-width:0}
+.notaBtn{border:0; background:transparent; font-size:15px; line-height:1; padding:4px; border-radius:8px; flex:none; cursor:pointer}
+.notaBtn.on,.notaBtn:hover{background:var(--chip)}
+.rowNota{grid-column:1/-1; background:var(--soft); border-radius:8px; padding:6px; margin:2px 0 4px}
+.rowNota[hidden]{display:none}
+.rowNota textarea{width:100%; box-sizing:border-box; font:inherit; font-size:14px; resize:vertical; min-height:44px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink)}
+.searchNota{font-size:13px; color:var(--muted); padding:0 4px 6px 12px}
 .dup{border:0; background:transparent; color:var(--muted); width:22px; height:22px; border-radius:6px; line-height:1; font-size:12px; padding:0}
 .dup:hover{background:var(--chip); color:var(--accent)}
 .row.blank .dup{visibility:hidden}
@@ -1079,6 +1105,7 @@ const FB=new URL('vendor/firebase/',document.baseURI).href;
 <script src="js/comprobantes.js"></script>
 <script src="js/facturas.js"></script>
 <script src="js/visual.js"></script>
+<script src="js/plegables.js"></script>
 <script src="js/asistentes-calculo.js"></script>
 <script src="js/asistentes.js"></script>
 <script src="js/videos.js"></script>

@@ -593,6 +593,10 @@ function renderTabs(){
     const i=q.slice(1);
     add(q,periodo==='mensual'?'Ingresos y egresos':qname(q),qrange(q),qname(q));
     add('c'+i,periodo==='semanal'?'Compras '+i:'Compras super/otros','Compras: '+qname(q),qname(q));
+    if(QS.length>1&&q===QS[QS.length-1]){      /* una sola lupa: busca en la lista de la quincena/semana donde estés */
+      const bs=el('button','tab tabBuscar'); bs.type='button'; bs.dataset.grupo='compras'; bs.textContent='🔍'; bs.title='Buscar un producto'; bs.setAttribute('aria-label','Buscar un producto en Compras');
+      bs.addEventListener('click',()=>buscarProducto()); nav.append(bs);
+    }
   });
   add('anio','Año'); add('comp','Comparativas'); add('precios','Precios'); add('cal','Calendario'); add('plan','Metas y deudas'); add('kit','Asistentes'); add('extra','Tarjeta y fondos'); add('herr','Herramientas'); add('opc','⚙ Opciones','Opciones','Opciones');
   nav.querySelectorAll('.tab').forEach(b=>{ const k=b.dataset.tab; if(PREMIUM_PAGINAS.includes(k)&&!puedeUsar(k)){ const l=el('span','lock'); l.textContent=' 🔒'; b.append(l); } });
