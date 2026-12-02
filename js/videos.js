@@ -1,5 +1,5 @@
 'use strict';
-/* Videos de ayuda: 11 videos cortos con voz y subtítulos (carpeta videos/ del sitio). Se ven con el reproductor del teléfono;
+/* Videos de ayuda: 13 videos cortos con voz y subtítulos (carpeta videos/ del sitio). Se ven con el reproductor del teléfono;
    hace falta internet para verlos (no se guardan en el teléfono). Más → Videos de ayuda. */
 const VIDEOS=[
  {id:'por-que-libro-de-finanzas',t:'Lo mejor de la app (minuto y medio)',d:'Un vistazo a lo que hace distinta a Libro de Finanzas.'},
@@ -12,7 +12,9 @@ const VIDEOS=[
  {id:'herramientas',t:'7. Herramientas útiles',d:'Buscador, ahorro en dólares, calculadoras, importar y respaldar.'},
  {id:'analisis-y-control',t:'8. Análisis y control',d:'Año, comparativas, evolución de precios, metas y deudas, tarjeta y fondos.'},
  {id:'asistentes',t:'9. Asistentes',d:'Fondo de emergencia, simulador, gastos compartidos, suscripciones, reporte, alertas y largo plazo.'},
- {id:'orden-y-busqueda',t:'10. Orden en tu app',d:'Cuadros desplegables o fijos, y búsqueda de productos en Compras.'}
+ {id:'orden-y-busqueda',t:'10. Orden en tu app',d:'Cuadros desplegables o fijos, y búsqueda de productos en Compras.'},
+ {id:'compras-del-super',t:'11. Compras del súper',d:'Tu lista, cadenas, Mi lista y cuánto subió o bajó cada precio.'},
+ {id:'primeros-pasos',t:'12. Primeros pasos',d:'Bienvenida, compartir el hogar con tu pareja y qué hacer en un teléfono nuevo.'}
 ];
 const videoUrl=(id,ext)=>new URL('videos/'+id+'.'+ext,document.baseURI).href;
 function verVideo(i){
@@ -33,7 +35,7 @@ function verVideo(i){
 }
 function abrirVideos(){
   const body=el('div'); body.className='masList';
-  const intro=el('p','hint'); intro.textContent='Aprende a usar la app en 11 videos cortos, con voz y subtítulos (cada uno pesa unos 2 MB).'; body.append(intro);
+  const intro=el('p','hint'); intro.textContent='Aprende a usar la app en 13 videos cortos, con voz y subtítulos (cada uno pesa unos 2 MB).'; body.append(intro);
   VIDEOS.forEach((v,i)=>{
     const b=el('button','btn masItem'); b.type='button';
     b.innerHTML='<img alt="" width="56" height="56" loading="lazy" style="border-radius:12px; object-fit:cover; flex:none; background:var(--chip)" src="'+videoUrl(v.id,'jpg')+'"><span><b></b><small></small></span>';
@@ -47,7 +49,7 @@ function abrirVideos(){
 function buildVideosCard(){
   const c=el('section','card'); c.id='videosCard'; c.style.marginTop='16px';
   const h=el('header'); const t=el('h2'); t.textContent='Videos de ayuda'; h.append(t); c.append(h);
-  const p=el('p','hint'); p.textContent='Aprende a usar la app en 11 videos cortos, con voz y subtítulos. Necesitas internet para verlos.'; c.append(p);
+  const p=el('p','hint'); p.textContent='Aprende a usar la app en 13 videos cortos, con voz y subtítulos. Necesitas internet para verlos.'; c.append(p);
   const tools=el('div','tools'); const b=el('button','btn primary'); b.type='button'; b.textContent='▶ Ver los videos'; b.addEventListener('click',abrirVideos); tools.append(b); c.append(tools);
   return c;
 }

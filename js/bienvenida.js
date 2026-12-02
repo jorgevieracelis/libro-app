@@ -23,7 +23,7 @@ function estadoVacio(ico,titulo,texto,botonTxt,onClick){
 const BV_SLIDES=[
   {ico:'<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
    t:'Tus datos son solo tuyos',
-   x:'Todo lo que anotas se cifra en tu teléfono antes de enviarse. Ni Google ni el creador de la app pueden leerlo. Además puedes bloquear la app con huella o PIN.'},
+   x:'Todo lo que anotas se cifra en tu teléfono antes de enviarse. Ni Google ni el creador de la app pueden leerlo. Además puedes bloquear la app con huella, patrón o PIN.'},
   {ico:'<path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.2"/>',
    t:'Menos escribir',
    x:'Anota un gasto en segundos con el botón ＋. Sube la captura de un pago de tu billetera virtual o de tu banco, o la foto de un ticket del súper, y la app lee el monto por ti, dentro de tu teléfono.'},

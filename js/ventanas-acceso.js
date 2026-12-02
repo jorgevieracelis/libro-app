@@ -2,8 +2,11 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.17.2';
+const APP_VERSION='2.17.3';
 const NOVEDADES=[
+ {v:'2.17.3', fecha:'3 dic 2026', items:[
+  'Videos de ayuda: dos videos nuevos, «11. Compras del súper» (tu lista, cadenas, Mi lista y cuánto subió o bajó cada precio) y «12. Primeros pasos» (bienvenida, compartir el hogar con tu pareja y qué hacer en un teléfono nuevo). El video «Seguridad» ahora menciona el patrón del teléfono. Ya son 13 videos'
+ ]},
  {v:'2.17.2', fecha:'3 dic 2026', items:[
   'Corregido: en algunos teléfonos «Presupuesto por categoría» aparecía abierto y sin la flecha para plegarlo; ahora la flecha siempre aparece'
  ]},
