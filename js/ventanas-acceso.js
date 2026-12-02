@@ -2,8 +2,11 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.17.1';
+const APP_VERSION='2.17.2';
 const NOVEDADES=[
+ {v:'2.17.2', fecha:'3 dic 2026', items:[
+  'Corregido: en algunos teléfonos «Presupuesto por categoría» aparecía abierto y sin la flecha para plegarlo; ahora la flecha siempre aparece'
+ ]},
  {v:'2.17.1', fecha:'2 dic 2026', items:[
   'Candado: corregido para que en la app de Android aparezca la opción de huella, rostro o patrón del teléfono'
  ]},

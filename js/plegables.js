@@ -21,17 +21,26 @@ function plgMarcar(c){
   const cerrado=c.classList.contains('plg-cerrado'); const b=c.querySelector(':scope > header .plgBtn');
   if(b){ b.setAttribute('aria-expanded',String(!cerrado)); b.setAttribute('aria-label',(cerrado?'Desplegar':'Plegar')+' este cuadro'); b.title=cerrado?'Desplegar':'Plegar'; }
 }
+/* Pone la flecha en el encabezado si falta. Hay cuadros que la app vuelve a dibujar por dentro (por ejemplo «Presupuesto por categoría»):
+   el cuadro sigue siendo el mismo pero su encabezado es nuevo, así que la flecha se repone cada vez. */
+function plgFlecha(c){
+  const h=c.querySelector(':scope > header'); if(!h||h.querySelector('.plgBtn')) return;
+  const b=document.createElement('button'); b.type='button'; b.className='plgBtn'; b.innerHTML=PLG_FLECHA;
+  const t=h.querySelector('h2'); (t||h).prepend(b);
+  plgMarcar(c);
+}
 function plgPreparar(c){
-  if(c.dataset.plg) return;
+  if(c.dataset.plg){ plgFlecha(c); return; }
   const h=c.querySelector(':scope > header'); if(!h) return;
   if(!c.closest('#main')||c.closest('#versiculo,#modal-root,#sidebar')||c.id==='consejosCard') return;
   c.dataset.plg='1'; c.classList.add('plg');
-  const b=document.createElement('button'); b.type='button'; b.className='plgBtn'; b.innerHTML=PLG_FLECHA;
-  const t=h.querySelector('h2'); (t||h).prepend(b);
   if(plgCerrados()[plgClave(c)]) c.classList.add('plg-cerrado');
-  plgMarcar(c);
-  h.addEventListener('click',e=>{
+  plgFlecha(c);
+  /* El toque va en el cuadro (no en el encabezado) para seguir funcionando cuando el encabezado se vuelve a dibujar */
+  c.addEventListener('click',e=>{
     if(!document.body.classList.contains('plgOn')) return;
+    const hd=c.querySelector(':scope > header'); if(!hd||!hd.contains(e.target)) return;
+    const b=hd.querySelector('.plgBtn');
     const x=e.target.closest('input,select,textarea,a,button'); if(x&&x!==b) return;
     c.classList.toggle('plg-cerrado');
     const o=plgCerrados(), k=plgClave(c);
@@ -42,6 +51,7 @@ function plgPreparar(c){
 function plgRevisar(raiz){
   if(!raiz||raiz.nodeType!==1) return;
   if(raiz.classList&&raiz.classList.contains('card')) plgPreparar(raiz);
+  else if(raiz.closest){ const c=raiz.closest('.card'); if(c) plgPreparar(c); }   /* se añadió solo el encabezado de un cuadro ya conocido */
   if(raiz.querySelectorAll) raiz.querySelectorAll('.card').forEach(plgPreparar);
 }
 /* Abrir o plegar todos los cuadros (botones de Opciones) */
