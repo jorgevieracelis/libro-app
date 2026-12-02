@@ -177,8 +177,8 @@ async function lkHash(pin,salt){
 }
 /* En la app de Android (APK) se usa el bloqueo del teléfono: huella, rostro, patrón o PIN del teléfono (complemento nativo).
    En el navegador se usa WebAuthn como antes. */
-function lkNativo(){ try{ return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.registerPlugin); }catch(e){ return false; } }
-function lkPlugin(){ return Capacitor.registerPlugin('BiometricAuthNative'); }
+function lkNativo(){ try{ return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()); }catch(e){ return false; } }
+function lkPlugin(){ /* la app carga la web desde internet: el puente nativo solo ofrece Capacitor.Plugins (no registerPlugin) */ const P=(Capacitor.Plugins||{}).BiometricAuthNative; if(P) return P; if(Capacitor.registerPlugin) return Capacitor.registerPlugin('BiometricAuthNative'); throw new Error('sin-plugin'); }
 async function lkNativoAuth(){
   await lkPlugin().internalAuthenticate({reason:'Desbloquear Libro de Finanzas',androidTitle:'Libro de Finanzas',androidSubtitle:'Usa tu huella, rostro, patrón o PIN del teléfono',allowDeviceCredential:true,androidConfirmationRequired:false,cancelTitle:'Cancelar'});
 }

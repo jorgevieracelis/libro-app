@@ -2,8 +2,11 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.17.0';
+const APP_VERSION='2.17.1';
 const NOVEDADES=[
+ {v:'2.17.1', fecha:'2 dic 2026', items:[
+  'Candado: corregido para que en la app de Android aparezca la opción de huella, rostro o patrón del teléfono'
+ ]},
  {v:'2.17.0', fecha:'2 dic 2026', items:[
   'Bloqueo de la app: en la app de Android ahora puedes usar la huella, el rostro o el patrón/PIN de tu teléfono (Más → Opciones → Candado). Hace falta instalar la app (APK) nueva una sola vez',
   'La clave del hogar ya no se vuelve a pedir en el mismo teléfono: la llave se conserva al salir, por inactividad o tras demasiados intentos de PIN. Solo se pide en un teléfono nuevo',
