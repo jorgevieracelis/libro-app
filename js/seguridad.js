@@ -175,10 +175,19 @@ async function lkHash(pin,salt){
   const k=await crypto.subtle.importKey('raw',lkEnc.encode(pin),'PBKDF2',false,['deriveBits']);
   return lkB64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:150000},k,256));
 }
+/* En la app de Android (APK) se usa el bloqueo del teléfono: huella, rostro, patrón o PIN del teléfono (complemento nativo).
+   En el navegador se usa WebAuthn como antes. */
+function lkNativo(){ try{ return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.registerPlugin); }catch(e){ return false; } }
+function lkPlugin(){ return Capacitor.registerPlugin('BiometricAuthNative'); }
+async function lkNativoAuth(){
+  await lkPlugin().internalAuthenticate({reason:'Desbloquear Libro de Finanzas',androidTitle:'Libro de Finanzas',androidSubtitle:'Usa tu huella, rostro, patrón o PIN del teléfono',allowDeviceCredential:true,androidConfirmationRequired:false,cancelTitle:'Cancelar'});
+}
 async function lkBioOk(){
+  if(lkNativo()){ try{ const r=await lkPlugin().checkBiometry(); return !!(r&&(r.isAvailable||r.deviceIsSecure)); }catch(e){ return false; } }
   try{ return !!(window.PublicKeyCredential && navigator.credentials && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }catch(e){ return false; }
 }
 async function lkBioRegistrar(){
+  if(lkNativo()){ await lkNativoAuth(); return 'native'; }
   const c=await navigator.credentials.create({publicKey:{
     challenge:lkRand(32), rp:{name:'Libro de Finanzas'},
     user:{id:lkRand(16),name:'hogar',displayName:'Libro de Finanzas'},
@@ -188,6 +197,7 @@ async function lkBioRegistrar(){
   return lkB64(c.rawId);
 }
 async function lkBioVerificar(){
+  if(lkNativo()){ await lkNativoAuth(); return; }
   await navigator.credentials.get({publicKey:{
     challenge:lkRand(32), userVerification:'required', timeout:60000,
     allowCredentials:[{type:'public-key',id:lkUn64(lockCfg.cred),transports:['internal']}]}});
@@ -231,7 +241,7 @@ document.addEventListener('visibilitychange',()=>{
 async function lkAbrirCfg(){
   const bioOk=await lkBioOk();
   $('#lkBioOpt').hidden=!bioOk;
-  $('#lkBioNote').textContent=bioOk?'(según lo que tenga tu teléfono)':'';
+  $('#lkBioNote').textContent=bioOk?'(huella, rostro o patrón, según tu teléfono)':'';
   const modo=lockCfg?lockCfg.mode:'off';
   document.querySelectorAll('input[name=lkMode]').forEach(r=>{ r.checked=r.value===modo; });
   $('#lkTime').value=String(lockCfg?lockCfg.min:1);
@@ -271,7 +281,7 @@ if(lockCfg) lkMostrar();
 
 /* ---------- Cierre de sesión por inactividad (en este teléfono) ---------- */
 /* El bloqueo con huella/PIN solo tapa la pantalla. Esto cierra la sesión de verdad si pasan varios días sin abrir la app
-   (al cerrarla, la llave de cifrado también se borra del teléfono). Se mide con la hora del teléfono. */
+   (la llave de cifrado se conserva en el teléfono para no pedir la clave del hogar al volver a entrar). Se mide con la hora del teléfono. */
 const IDLE_KEY='lfh.idleDias', ACT_KEY='lfh.ultimaActividad';
 const IDLE_OPC=[[0,'Nunca'],[3,'3 días'],[7,'7 días'],[14,'14 días (recomendado)'],[30,'30 días']];
 function idleDias(){

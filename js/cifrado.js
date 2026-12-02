@@ -18,8 +18,8 @@ let e2eReintento=0;       /* cuántas veces se reintentó tras un error de desci
    ya no hace perder la llave. Devuelve 'reintentar', 'borrar' o 'fallar'. */
 function e2eDecidirError(code,intentos){
   if(code!=='e2e-decrypt' && code!=='e2e-locked') return 'fallar';
-  if(intentos<1) return 'reintentar';
-  if(intentos<2) return 'borrar';
+  if(intentos<2) return 'reintentar';   /* dos reintentos (con pausa) antes de dar la llave por mala */
+  if(intentos<3) return 'borrar';
   return 'fallar';
 }
 /* Pide al navegador que no borre los datos de la app (incluida la llave) cuando falta espacio. */

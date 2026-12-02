@@ -2,16 +2,23 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.16.0';
+const APP_VERSION='2.17.0';
 const NOVEDADES=[
+ {v:'2.17.0', fecha:'2 dic 2026', items:[
+  'Bloqueo de la app: en la app de Android ahora puedes usar la huella, el rostro o el patrón/PIN de tu teléfono (Más → Opciones → Candado). Hace falta instalar la app (APK) nueva una sola vez',
+  'La clave del hogar ya no se vuelve a pedir en el mismo teléfono: la llave se conserva al salir, por inactividad o tras demasiados intentos de PIN. Solo se pide en un teléfono nuevo',
+  'Cuadros desplegables: al tocar el título ya no aparece la luz de color en todo el recuadro; solo se ilumina suavemente la flecha',
+ ]},
  {v:'2.16.0', fecha:'1 dic 2026', items:[
   'Cuadros desplegables en toda la app: toca el título de un cuadro para plegarlo o abrirlo (el total sigue a la vista) y la app recuerda tu decisión. En Más → Opciones → Apariencia puedes elegir «Recuadros fijos» si los prefieres siempre abiertos, o usar «Abrir todos» y «Plegar todos». El versículo del día no se pliega',
   'Libro: las líneas que escribes en Ingresos y Egresos quedan dentro de un recuadro de color, igual que las de Plataformas',
-  'Compras: nueva lupa 🔍 junto a las quincenas (o semanas) para buscar un producto en la lista donde estás o en todo el mes; al tocar un resultado te lleva a esa línea'
+  'Compras: nueva lupa 🔍 junto a las quincenas (o semanas) para buscar un producto en la lista donde estás o en todo el mes; al tocar un resultado te lleva a esa línea',
+  'Al tocar «Salir» ya no se vuelve a pedir la clave del hogar al entrar de nuevo: la llave de cifrado se conserva en ese teléfono, también si la sesión se cierra por inactividad, por intentos de PIN o por «Olvidé mi PIN» (la clave del hogar solo se pide en un teléfono nuevo)',
+  'Videos de ayuda: nuevo «10. Orden en tu app» (cuadros desplegables y búsqueda de productos) y regrabados «Anota tus ingresos y gastos» (con la nota), «Comprobantes y tickets» (cámara, foto o PDF) y «Seguridad» (ojito). Ya son 11 videos'
  ]},
  {v:'2.15.0', fecha:'1 dic 2026', items:[
   'Compra rápida (botón ＋): nuevo recuadro «Nota» para anotar qué compraste. En el Libro, esa compra muestra un ícono 📝 que abre y cierra la nota (y se puede editar); el buscador también encuentra por la nota',
-  'Cargar comprobante: ahora hay dos botones, «Tomar foto» (abre la cámara) y «Elegir archivo» (foto o PDF); lee mejor las capturas en modo oscuro y muestra el monto solo con coma decimal',
+  'Comprobantes (botón ＋): ahora hay dos botones, «Tomar foto» (abre la cámara) y «Elegir archivo» (foto o PDF); lee mejor las capturas en modo oscuro y muestra el monto solo con coma decimal',
   'Ojito 👁 en todos los campos de clave y PIN para ver lo que escribes y corregir sin borrar todo'
  ]},
  {v:'2.14.0', fecha:'20 nov 2026', items:[
@@ -72,7 +79,7 @@ const NOVEDADES=[
   'Más legible: textos secundarios con mejor contraste, títulos y ✓ visibles en tema oscuro y botones más fáciles de tocar en el teléfono'
  ]},
  {v:'2.3.0', fecha:'16 nov 2026', items:[
-  'Comprobantes de pago de tu billetera virtual o de tu banco: en el botón ＋ toca “Cargar comprobante”, elige la foto o captura y la app lee monto, fecha y a quién le pagaste. La lectura se hace en tu teléfono: la imagen no se envía a ningún lado',
+  'Comprobantes de pago de tu billetera virtual o de tu banco: en el botón ＋ toca “Tomar foto” (abre la cámara) o “Elegir archivo” (foto, captura o PDF) y la app lee monto, fecha y a quién le pagaste. La lectura se hace en tu teléfono: la imagen no se envía a ningún lado',
   'La app recuerda a cada comercio con su categoría (Herramientas → Comercios recordados): la próxima vez la categoría se completa sola, y te avisa si cargas dos veces el mismo comprobante',
   'La compra rápida ahora tiene fecha y manda el gasto a la quincena o semana que corresponde'
  ]},
@@ -259,7 +266,7 @@ function askDeleteMonth(){
 /* ---------- Eventos ---------- */
 $('#mes').addEventListener('change',e=>{ cur=e.target.value; render(); });
 $('#nuevoMes').addEventListener('click',newMonthDialog);
-$('#salir').addEventListener('click',()=>{ if(auth) AU.signOut(auth); });
+$('#salir').addEventListener('click',()=>{ window.e2eConservarLlave=true; /* «Salir» a mano: la llave sigue en este teléfono y no se vuelve a pedir la clave del hogar */ if(auth) AU.signOut(auth); });
 
 /* ---------- Instalar como app (Android/Windows) ---------- */
 let deferredInstall=null;

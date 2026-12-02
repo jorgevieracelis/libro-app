@@ -463,7 +463,7 @@ function buildHerramientas(){
    '<p class="hint">Tus datos se cifran en tu teléfono antes de enviarse. Ni Google ni el creador de la app pueden leerlos. Guarda bien tu código de recuperación: es la única salida si olvidas la clave del hogar.</p>'+
    '<div class="tools" id="e2eTools"></div></section>'+
    '<section class="card" style="margin-top:16px"><header><h2>Cerrar sesión por inactividad</h2></header>'+
-   '<p class="hint">Si no abres la app durante este tiempo, se cierra la sesión en este teléfono y tendrás que ingresar de nuevo (con tu clave del hogar). Así, si pierdes el teléfono, nadie entra a tus datos aunque lo desbloqueen. Es distinto del bloqueo con huella o PIN, que solo tapa la pantalla.</p>'+
+   '<p class="hint">Si no abres la app durante este tiempo, se cierra la sesión en este teléfono y tendrás que ingresar de nuevo (con tu correo y tu contraseña; la clave del hogar no se vuelve a pedir en este teléfono). Así, si pierdes el teléfono, nadie entra a tus datos aunque lo desbloqueen. Es distinto del bloqueo con huella o PIN, que solo tapa la pantalla.</p>'+
    '<div class="tools" id="idleTools"></div></section>'+
    '<section class="card" style="margin-top:16px"><header><h2>Moneda</h2></header>'+
    '<p class="hint">Es la moneda en que se muestran todos los montos del hogar. Cambiarla no convierte los números cargados: solo cambia el símbolo.</p>'+

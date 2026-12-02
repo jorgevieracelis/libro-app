@@ -30,7 +30,7 @@ async function boot(){
   AU.onAuthStateChanged(auth,user=>{
     marca('sesión'); splashFase(55,'Buscando tu hogar…');
     if(user){ if(idleExpirado()){ idleCerrar(); return; } me=user; idleMarcar(true); if(user.emailVerified) resolveHogar(); else showVerify(); }
-    else { const hPrev=hogarId; me=null; stopData(); if(hPrev) e2eBorrarLlave(hPrev); if(lockCfg){ lkStore(null); } lkOcultar(); $('#lockCfg').hidden=true; setView('login'); }
+    else { const hPrev=hogarId; me=null; stopData(); /* La llave de cifrado se CONSERVA siempre al cerrar sesión (Salir, inactividad, intentos de PIN, «Olvidé mi PIN»): vive solo en este teléfono, no se puede copiar y sin tu correo y contraseña no se llega a los datos. Así no se vuelve a pedir la clave del hogar. */ window.e2eConservarLlave=false; if(lockCfg){ lkStore(null); } lkOcultar(); $('#lockCfg').hidden=true; setView('login'); }
   });
 }
 /* ¿Este hogar ya tiene meses guardados? (se cuenta sin descifrar) */

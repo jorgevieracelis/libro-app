@@ -511,7 +511,16 @@ input.mid{text-align:center}
 .plgBtn{display:none}
 body.plgOn .plgBtn{display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; margin:-4px 4px -4px -6px; padding:0; border:0; background:transparent; color:var(--muted); border-radius:8px; vertical-align:middle; cursor:pointer; transition:transform .18s}
 body.plgOn .plgBtn:hover{background:var(--chip); color:var(--accent)}
-body.plgOn .card.plg > header{cursor:pointer}
+body.plgOn .card.plg > header{cursor:pointer; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none}
+/* Sin destello de Android en ningún punto del cuadro; el único efecto al tocar es un círculo suave detrás de la flecha y el título en el color del tema */
+body.plgOn .card.plg, body.plgOn .card.plg *{-webkit-tap-highlight-color:rgba(0,0,0,0) !important; -webkit-touch-callout:none}
+body.plgOn .card.plg > header{outline:none; box-shadow:none}
+body.plgOn .card.plg > header:active h2{color:var(--accent); transition:color .05s}
+body.plgOn .card.plg > header:active .plgBtn{background:color-mix(in srgb,var(--accent) 16%,transparent); color:var(--accent)}
+body.plgOn .plgBtn:hover{background:transparent}
+body.plgOn .plgBtn{transition:transform .18s, background .15s, color .15s}
+body.plgOn .plgBtn{-webkit-tap-highlight-color:transparent; outline:none}
+body.plgOn .plgBtn:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
 body.plgOn .card.plg-cerrado .plgBtn{transform:rotate(-90deg)}
 body.plgOn .card.plg-cerrado > :not(header){display:none !important}
 body.plgOn .card.plg-cerrado{padding-bottom:10px}
@@ -1062,7 +1071,7 @@ body.modalOpen #fabRapido{display:none}
     <h3>🔒 Seguridad</h3>
     <p class="small">Protege la app en este teléfono. El bloqueo se aplica cuando sales de la app y vuelves.</p>
     <label style="display:block"><input type="radio" name="lkMode" value="off"> Sin bloqueo</label>
-    <label style="display:block" id="lkBioOpt"><input type="radio" name="lkMode" value="bio"> Huella o rostro <span class="small" id="lkBioNote"></span></label>
+    <label style="display:block" id="lkBioOpt"><input type="radio" name="lkMode" value="bio"> Huella, rostro o patrón del teléfono <span class="small" id="lkBioNote"></span></label>
     <label style="display:block"><input type="radio" name="lkMode" value="pin"> PIN de 4 a 6 números</label>
     <div id="lkPinBox" hidden>
       <input type="password" class="txt" id="lkPin1" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Nuevo PIN" aria-label="Nuevo PIN">

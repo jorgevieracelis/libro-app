@@ -251,7 +251,7 @@ function startData0(){
     if(que!=='fallar'){
       e2eReintento++;
       /* 1.er fallo: solo se vuelve a leer la llave del teléfono (NO se borra). 2.º fallo seguido: la llave de verdad no sirve → se borra y se pide la clave. */
-      (que==='borrar'?e2eBorrarLlave(hogarId):Promise.resolve()).then(()=>{ e2eKey=null; e2eKeyHogar=null; startData(); });
+      (que==='borrar'?e2eBorrarLlave(hogarId):new Promise(r=>setTimeout(r,1500))).then(()=>{ e2eKey=null; e2eKeyHogar=null; startData(); });
       return;
     }
     if(!ready){
