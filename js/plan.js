@@ -8,6 +8,12 @@ let extras={presupuesto:{},deudas:[],metas:[],repetidos:[],comercios:[],ops:[],r
 const extrasRef=()=>FS.doc(db,'hogares',hogarId,'ahorro','extras');
 const posOrNull=v=>(typeof v==='number'&&isFinite(v)&&v>=0)?v:null;
 const shortId=x=>String(x||uid()).replace(/[^A-Za-z0-9]/g,'').slice(0,20)||uid();
+/* Montos por persona de un gasto compartido ({idPersona: monto}); null si no hay */
+function normPartes(x){
+  if(!x||typeof x!=='object'||Array.isArray(x)) return null;
+  const o={}; Object.keys(x).slice(0,8).forEach(k=>{ const v=posOrNull(x[k]); if(v>0) o[shortId(k)]=v; });
+  return Object.keys(o).length?o:null;
+}
 function normExtras(d){
   d=(d&&typeof d==='object')?d:{};
   const o={presupuesto:{},deudas:[],metas:[],repetidos:[],comercios:[],ops:[],recurrentes:[],extraDeuda:posOrNull(d.extraDeuda),orden:d.orden==='avalancha'?'avalancha':'bola',
@@ -27,11 +33,11 @@ function normExtras(d){
   /* Asistentes: gastos compartidos (personas, gastos y pagos entre ellas) */
   (Array.isArray(d.cpPersonas)?d.cpPersonas:[]).slice(0,8).forEach(x=>{ if(x&&typeof x==='object'&&String(x.n||'').trim()) o.cpPersonas.push({id:shortId(x.id),n:String(x.n).slice(0,30)}); });
   (Array.isArray(d.cpGastos)?d.cpGastos:[]).slice(-300).forEach(x=>{
-    if(x&&typeof x==='object'&&posOrNull(x.m)>0&&String(x.quien||'').trim()) o.cpGastos.push({id:shortId(x.id),f:/^\d{4}-\d{2}-\d{2}$/.test(x.f||'')?x.f:'',n:String(x.n||'').slice(0,60),quien:shortId(x.quien),m:posOrNull(x.m),entre:(Array.isArray(x.entre)?x.entre:[]).slice(0,8).map(shortId),...(x.rid?{rid:shortId(x.rid)}:{})});
+    if(x&&typeof x==='object'&&posOrNull(x.m)>0&&String(x.quien||'').trim()) o.cpGastos.push({id:shortId(x.id),f:/^\d{4}-\d{2}-\d{2}$/.test(x.f||'')?x.f:'',n:String(x.n||'').slice(0,60),quien:shortId(x.quien),m:posOrNull(x.m),entre:(Array.isArray(x.entre)?x.entre:[]).slice(0,8).map(shortId),...(x.rid?{rid:shortId(x.rid)}:{}),...(normPartes(x.partes)?{partes:normPartes(x.partes)}:{})});
   });
   /* Gastos compartidos que se repiten cada mes (se cargan solos el día elegido) */
   (Array.isArray(d.cpRepite)?d.cpRepite:[]).slice(0,20).forEach(x=>{
-    if(x&&typeof x==='object'&&posOrNull(x.m)>0&&String(x.quien||'').trim()) o.cpRepite.push({id:shortId(x.id),n:String(x.n||'').slice(0,60),m:posOrNull(x.m),quien:shortId(x.quien),entre:(Array.isArray(x.entre)?x.entre:[]).slice(0,8).map(shortId),dia:Math.min(31,Math.max(1,Math.round(Number(x.dia))||1)),generado:MES_RE.test(x.generado||'')?x.generado:''});
+    if(x&&typeof x==='object'&&posOrNull(x.m)>0&&String(x.quien||'').trim()) o.cpRepite.push({id:shortId(x.id),n:String(x.n||'').slice(0,60),m:posOrNull(x.m),quien:shortId(x.quien),entre:(Array.isArray(x.entre)?x.entre:[]).slice(0,8).map(shortId),dia:Math.min(31,Math.max(1,Math.round(Number(x.dia))||1)),generado:MES_RE.test(x.generado||'')?x.generado:'',...(normPartes(x.partes)?{partes:normPartes(x.partes)}:{})});
   });
   (Array.isArray(d.cpPagos)?d.cpPagos:[]).slice(-200).forEach(x=>{
     if(x&&typeof x==='object'&&posOrNull(x.m)>0&&String(x.de||'').trim()&&String(x.a||'').trim()) o.cpPagos.push({id:shortId(x.id),f:/^\d{4}-\d{2}-\d{2}$/.test(x.f||'')?x.f:'',de:shortId(x.de),a:shortId(x.a),m:posOrNull(x.m)});

@@ -2,8 +2,13 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.19.1';
+const APP_VERSION='2.20.0';
 const NOVEDADES=[
+ {v:'2.20.0', fecha:'3 dic 2026', items:[
+  'Gastos compartidos: casilla «Cada persona pone un monto distinto». Escribe cuánto le toca a cada una (lo que falte para el total lo pone quien pagó) y funciona también en los gastos que se repiten cada mes',
+  'Tirar para actualizar: en la app de Android (y en la app instalada) desliza el dedo hacia abajo desde arriba de la pantalla para recargar. No hace falta cerrarla y abrirla',
+  'Si la pantalla «Sigue cargando…» se queda trabada, ahora tiene el botón «Ver diagnóstico»: muestra en qué etapa se quedó y se puede copiar para mandarlo'
+ ]},
  {v:'2.19.1', fecha:'3 dic 2026', items:[
   'Resumen para enviar (imagen): en la app de Android ahora se abre directo el menú de compartir (WhatsApp, etc.) en vez de guardar la imagen en Descargas. Hace falta instalar el APK nuevo (2.19.0); en el navegador ya funcionaba'
  ]},

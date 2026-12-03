@@ -25,7 +25,7 @@ async function boot(){
     catch(e){ db=FS.getFirestore(fbApp); }
     netSync(); netUI();
   }catch(e){
-    $('#loadingMsg').textContent='No se pudo cargar Firebase. Revisa tu conexión a internet y recarga.'; return;
+    $('#loadingMsg').textContent='No se pudo cargar Firebase. Revisa tu conexión a internet y recarga.'; if(typeof diagBoton==='function') diagBoton(); return;
   }
   AU.onAuthStateChanged(auth,user=>{
     marca('sesión'); splashFase(55,'Buscando tu hogar…');
@@ -52,7 +52,7 @@ async function elegirHogar(docs,previo){
 /* No se pudo saber si ya tienes hogar (conexión lenta o caída): NO se ofrece «crear hogar» (se crearía uno duplicado y vacío). */
 function hogarSinRespuesta(){
   setView('loading');
-  $('#loadingMsg').textContent='No pudimos conectar con tu hogar. Revisa tu conexión a internet.';
+  $('#loadingMsg').textContent='No pudimos conectar con tu hogar. Revisa tu conexión a internet.'; if(typeof diagBoton==='function') diagBoton();
   $('#loadingErr').textContent='';
   const ant=document.getElementById('loadingBtn'); if(ant) ant.remove();
   const b=el('button','btn'); b.id='loadingBtn'; b.type='button'; b.textContent='Reintentar'; b.style.marginTop='14px';

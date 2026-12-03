@@ -6,6 +6,12 @@
 const ARR_T=[];
 function marca(nombre){ ARR_T.push([nombre,Math.round(performance.now())]); }
 marca('página');
+/* Últimos errores de JavaScript (para «Ver diagnóstico» cuando la carga se queda trabada) */
+const ERR_D=[];
+try{
+  window.addEventListener('error',e=>{ ERR_D.push(String((e&&e.message)||'error').slice(0,160)); if(ERR_D.length>5) ERR_D.shift(); });
+  window.addEventListener('unhandledrejection',e=>{ const r=e&&e.reason; ERR_D.push(String((r&&(r.code||r.message))||r||'promesa rechazada').slice(0,160)); if(ERR_D.length>5) ERR_D.shift(); });
+}catch(e){}
 /* Mensaje y barra de progreso bajo el logo, mientras la app abre */
 function splashFase(pct,msg){
   const s=document.getElementById('splash'); if(!s) return;
@@ -215,3 +221,48 @@ function compraRapida(){
   setTimeout(()=>iN.focus(),50);
 }
 (function(){ const b=document.getElementById('fabRapido'); if(b) b.addEventListener('click',compraRapida); })();
+
+/* ---------- Tirar para actualizar (app de Android y app instalada): deslizar hacia abajo desde arriba recarga la app ---------- */
+(function(){
+  const NECESARIO=80;
+  let y0=null, dy=0, ind=null, ocupado=false;
+  const permitido=()=>{
+    try{ if(typeof lkNativo==='function'&&lkNativo()) return true; }catch(e){}
+    try{ return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }catch(e){ return false; }
+  };
+  const indicador=()=>{
+    if(ind) return ind;
+    ind=document.createElement('div'); ind.setAttribute('aria-hidden','true');
+    ind.style.cssText='position:fixed; left:50%; top:0; width:44px; height:44px; margin-left:-22px; border-radius:50%; background:var(--chrome,#1f3a5f); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; z-index:9999; box-shadow:0 4px 14px rgba(0,0,0,.35); transform:translateY(-60px); transition:none; pointer-events:none';
+    ind.textContent='↻'; document.body.append(ind); return ind;
+  };
+  const oculta=()=>{ if(!ind) return; ind.style.transition='transform .2s'; ind.style.transform='translateY(-60px)'; };
+  document.addEventListener('touchstart',e=>{
+    y0=null; dy=0;
+    if(ocupado||!permitido()||e.touches.length!==1) return;
+    if((window.scrollY||document.documentElement.scrollTop||0)>0) return;
+    if(document.body.classList.contains('modalOpen')) return;
+    const t=e.target; if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"],#modal-root,.overlay')) return;
+    y0=e.touches[0].clientY;
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(y0==null) return;
+    if((window.scrollY||document.documentElement.scrollTop||0)>0){ y0=null; oculta(); return; }
+    dy=e.touches[0].clientY-y0;
+    if(dy<=8){ oculta(); return; }
+    const i=indicador(); const k=Math.min(dy,110)*0.7;
+    i.style.transition='none'; i.style.transform='translateY('+(k-50)+'px) rotate('+Math.round(dy*3)+'deg)'; i.style.opacity=String(Math.min(1,dy/NECESARIO));
+  },{passive:true});
+  document.addEventListener('touchend',()=>{
+    if(y0==null) return;
+    const listo=dy>=NECESARIO; y0=null;
+    if(!listo){ oculta(); dy=0; return; }
+    dy=0;
+    const pendiente=(typeof dirty!=='undefined'&&dirty&&dirty.size)||(typeof extrasSaving!=='undefined'&&extrasSaving);
+    if(pendiente){ oculta(); try{ toast('Guardando tus cambios… intenta de nuevo en unos segundos'); }catch(e){} return; }
+    ocupado=true; const i=indicador(); i.style.transition='transform .2s'; i.style.transform='translateY(14px)';
+    try{ toast('Actualizando…'); }catch(e){}
+    setTimeout(()=>{ location.reload(); },250);
+  },{passive:true});
+  document.addEventListener('touchcancel',()=>{ y0=null; dy=0; oculta(); },{passive:true});
+})();

@@ -87,6 +87,9 @@ function cpSaldos(personas,gastos,pagos){
   ids.forEach(i=>{ s[i]=0; });
   (gastos||[]).forEach(g=>{
     const m=num(g.m); if(!(m>0)||!Object.prototype.hasOwnProperty.call(s,g.quien)) return;
+    /* Montos distintos por persona: cada una debe lo suyo; lo que falte para completar el total es de quien pagó (no lo debe nadie) */
+    const pa=(g.partes&&typeof g.partes==='object')?Object.keys(g.partes).filter(i=>Object.prototype.hasOwnProperty.call(s,i)&&num(g.partes[i])>0):[];
+    if(pa.length){ const sp=pa.reduce((x,i)=>x+num(g.partes[i]),0); s[g.quien]+=sp; pa.forEach(i=>{ s[i]-=num(g.partes[i]); }); return; }
     const ent=((g.entre&&g.entre.length)?g.entre:ids).filter(i=>Object.prototype.hasOwnProperty.call(s,i)); if(!ent.length) return;
     s[g.quien]+=m; ent.forEach(i=>{ s[i]-=m/ent.length; });
   });

@@ -146,7 +146,7 @@ function onRemote(map,definitive){
     changed=true;
   }
   if(!ready && definitive){
-    ready=true; clearTimeout(loadTimer); clearTimeout(loadRetryTimer); { const lb=document.getElementById('loadingBtn'); if(lb) lb.remove(); } restorePend(); if(!cur){ const all=Object.keys(months).sort(); cur=all.length?all[all.length-1]:null; } setView('app'); changed=true; setStatus('ready'); if(cfgFalta) setTimeout(cfgPedir,800); loadPapelera(); loadAhorro(); loadCatalogo(); startNotas(); loadExtras();
+    ready=true; clearTimeout(loadTimer); clearTimeout(loadRetryTimer); { const lb=document.getElementById('loadingBtn'); if(lb) lb.remove(); const ld=document.getElementById('loadingDiag'); if(ld) ld.remove(); } restorePend(); if(!cur){ const all=Object.keys(months).sort(); cur=all.length?all[all.length-1]:null; } setView('app'); changed=true; setStatus('ready'); if(cfgFalta) setTimeout(cfgPedir,800); loadPapelera(); loadAhorro(); loadCatalogo(); startNotas(); loadExtras();
     if(dirty.size) flush();
   }
   if(changed && ready) safeRender();
@@ -218,6 +218,38 @@ async function saveMoneda(code){
     return true; }
   catch(e){ toast('No se pudo guardar la moneda'); return false; }
 }
+/* ---------- Diagnóstico de carga: en qué etapa se quedó la app y datos de la conexión; se puede copiar y mandar ---------- */
+function diagTexto(){
+  const sig={'página':'cargar Firebase (necesita internet)','boot':'cargar Firebase (necesita internet)','firebase cargado':'tu sesión (entrar con tu cuenta)','sesión':'buscar tu hogar','hogar (guardado)':'la llave de cifrado de este teléfono','hogar (servidor)':'la llave de cifrado de este teléfono','llave de cifrado':'leer tus datos del servidor','app lista':'(ya abrió)'};
+  const u=ARR_T.length?ARR_T[ARR_T.length-1][0]:'página';
+  const L=[];
+  L.push('Libro de Finanzas — diagnóstico');
+  L.push('Versión: '+(typeof APP_VERSION!=='undefined'?APP_VERSION:'?')+(typeof lkNativo==='function'&&lkNativo()?' (app Android)':' (navegador)'));
+  L.push('Hora: '+new Date().toLocaleString('es-AR')+' · abierta hace '+Math.round(performance.now()/1000)+' s');
+  L.push('Internet del teléfono: '+(navigator.onLine?'sí':'NO'));
+  try{ const c=navigator.connection; if(c) L.push('Conexión: '+(c.effectiveType||'?')+(c.downlink?' · '+c.downlink+' Mbps':'')+(c.saveData?' · ahorro de datos':'')); }catch(e){}
+  L.push('Sesión: '+(me?'iniciada':'no iniciada')+' · Hogar: '+(hogarId?'encontrado':'no encontrado')+' · Datos: '+(ready?'listos':'sin cargar'));
+  L.push('Se quedó esperando: '+(sig[u]||u));
+  L.push('Etapas (ms desde que abrió):'); ARR_T.forEach(x=>L.push('  '+x[0]+' · '+x[1]));
+  const m=document.getElementById('loadingMsg'), er=document.getElementById('loadingErr');
+  if(m&&m.textContent) L.push('Mensaje en pantalla: '+m.textContent);
+  if(er&&er.textContent) L.push('Error: '+er.textContent);
+  if(typeof ERR_D!=='undefined'&&ERR_D.length){ L.push('Últimos errores:'); ERR_D.forEach(x=>L.push('  '+x)); }
+  return L.join('\n');
+}
+function diagAbrir(){
+  const t=diagTexto(); const w=el('div');
+  const pre=el('pre'); pre.textContent=t; pre.style.cssText='white-space:pre-wrap; font-size:12px; margin:0 0 10px; max-height:46vh; overflow:auto';
+  const cp=el('button','btn'); cp.type='button'; cp.textContent='Copiar informe';
+  cp.addEventListener('click',async()=>{ if(typeof kitCompartirTexto==='function') kitCompartirTexto(t,'Diagnóstico Libro de Finanzas'); else { try{ await navigator.clipboard.writeText(t); toast('Copiado'); }catch(e){ toast('No se pudo copiar'); } } });
+  w.append(pre,cp);
+  modal('Diagnóstico de carga',w,[{label:'Cerrar'}]);
+}
+function diagBoton(){
+  const host=document.getElementById('loading'); if(!host||document.getElementById('loadingDiag')) return;
+  const b=el('button','btn'); b.id='loadingDiag'; b.type='button'; b.textContent='Ver diagnóstico'; b.style.cssText='margin-top:14px; display:block; margin-left:auto; margin-right:auto';
+  b.addEventListener('click',diagAbrir); host.append(b);
+}
 async function startData(){
   await e2eAsegurar(); marca('llave de cifrado');
   if(monedaDesdeCache()){ startData0(); loadMoneda(true); }      /* abre al instante con lo guardado y confirma por detrás */
@@ -226,8 +258,8 @@ async function startData(){
 function startData0(){
   ready=false; months={}; cur=null; dirty.clear(); Object.keys(baseMes).forEach(k=>delete baseMes[k]); unwatchLive();
   setView('loading'); $('#loadingMsg').textContent='Cargando tus datos…'; $('#loadingErr').textContent='';
-  clearTimeout(loadTimer); { const lb=document.getElementById('loadingBtn'); if(lb) lb.remove(); }
-  loadTimer=setTimeout(()=>{ if(!ready) $('#loadingMsg').textContent='Sigue cargando… revisa tu conexión a internet.'; },8000);
+  clearTimeout(loadTimer); { const lb=document.getElementById('loadingBtn'); if(lb) lb.remove(); const ld=document.getElementById('loadingDiag'); if(ld) ld.remove(); }
+  loadTimer=setTimeout(()=>{ if(!ready){ $('#loadingMsg').textContent='Sigue cargando… revisa tu conexión a internet.'; diagBoton(); } },8000);
   /* Si después de 20 s sigue igual, se ofrece un botón para reintentar (antes quedaba sin salida). */
   clearTimeout(loadRetryTimer);
   loadRetryTimer=setTimeout(()=>{
@@ -256,6 +288,7 @@ function startData0(){
     }
     if(!ready){
       $('#loadingMsg').textContent='No se pudieron cargar los datos.';
+      diagBoton();
       $('#loadingErr').textContent=(err&&err.code==='permission-denied')
         ? 'Tu cuenta no tiene permiso sobre este hogar. Cierra sesión y vuelve a entrar.'
         : 'Error: '+((err&&err.code)||'desconocido');

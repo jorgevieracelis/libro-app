@@ -108,6 +108,8 @@ function cpResumenLineas(persona,P,gastos,pagos,desde,hasta){
   const ids=P.map(x=>x.id), en=r=>(!desde||(r.f||'')>=desde)&&(!hasta||(r.f||'')<=hasta);
   const items=[]; let total=0;
   (gastos||[]).filter(en).forEach(g=>{
+    const pp=(g.partes&&typeof g.partes==='object'&&Object.keys(g.partes).length)?g.partes:null;
+    if(pp){ const pm=num(pp[persona]); if(!(pm>0)||g.quien===persona) return; items.push({f:g.f,n:g.n,m:pm}); total+=pm; return; }
     const ent=((g.entre&&g.entre.length)?g.entre:ids).filter(i=>ids.includes(i));
     if(!ent.includes(persona)||g.quien===persona||!ent.length) return;
     const parte=Math.round(num(g.m)/ent.length*100)/100;
@@ -161,7 +163,7 @@ function cpGenerarRepetidos(){
     t.generado=mes; cambio=true;
     if(extras.cpGastos.some(g=>g.id===gid)) return;
     if(extras.cpGastos.length>=300) extras.cpGastos.shift();
-    extras.cpGastos.push({id:gid,f:mes+'-'+String(Math.min(t.dia,dm)).padStart(2,'0'),n:t.n,quien:t.quien,m:t.m,entre:(t.entre||[]).slice(),rid:t.id});
+    extras.cpGastos.push({id:gid,f:mes+'-'+String(Math.min(t.dia,dm)).padStart(2,'0'),n:t.n,quien:t.quien,m:t.m,entre:(t.entre||[]).slice(),rid:t.id,...(t.partes?{partes:{...t.partes}}:{})});
   });
   if(cambio) saveExtras();
 }
@@ -204,7 +206,7 @@ function kitCompartidos(v){
   c.append(chips);
   const nuevo=el('input','txt'); nuevo.type='text'; nuevo.maxLength=30; nuevo.placeholder='Nombre (ej: Ana)'; nuevo.setAttribute('aria-label','Nombre de la persona'); nuevo.autocomplete='off';
   const addP=el('button','btn'); addP.type='button'; addP.textContent='＋ Agregar persona';
-  const agregarPersona=n=>{ if(extras.cpPersonas.length>=8){ toast('Máximo 8 personas'); return false; } extras.cpPersonas.push({id:shortId(uid()),n:capIni(n).slice(0,30)}); return true; };
+  const agregarPersona=n=>{ if(extras.cpPersonas.length>=8){ toast('Máximo 8 personas'); return false; } const nid=shortId(uid()); extras.cpPersonas.push({id:nid,n:capIni(n).slice(0,30)}); if(kitSt.cp&&Array.isArray(kitSt.cp.entre)) kitSt.cp.entre.push(nid); return true; };
   addP.addEventListener('click',()=>{ const n=nuevo.value.trim(); if(!n){ toast('Escribe el nombre'); return; } if(agregarPersona(n)){ saveExtras(); renderKit(); } });
   const fp=el('div','notaAdd'); fp.style.cssText='display:flex; gap:8px; flex-wrap:wrap; margin-top:8px'; nuevo.style.flex='1 1 160px'; fp.append(nuevo,addP); c.append(fp);
   if(P.length<2){
@@ -231,20 +233,43 @@ function kitCompartidos(v){
     l.append(ck,document.createTextNode(' '+p.n)); ent.append(l);
   });
   c2.append(ent);
+  /* montos distintos por persona */
+  const ld=el('label','kitChk'); ld.style.cssText='display:flex; gap:8px; align-items:center; margin-top:10px'; const cd=el('input'); cd.type='checkbox'; cd.checked=!!st.dist; ld.append(cd,document.createTextNode('Cada persona pone un monto distinto (no partes iguales)')); c2.append(ld);
+  const dbox=el('div'); dbox.style.marginTop='6px'; c2.append(dbox);
+  st.partes=st.partes||{};
+  const pintaDist=()=>{
+    dbox.replaceChildren(); if(!st.dist) return;
+    const suma=el('p','small'); suma.style.margin='4px';
+    const act=()=>{ const s=P.filter(p=>st.entre.includes(p.id)).reduce((a,p)=>a+(st.partes[p.id]||0),0); suma.textContent='Suman '+cf.format(s)+(st.m>0?' de '+cf.format(st.m)+(s>st.m+0.005?' · ¡se pasan del total!':(s<st.m-0.005?' · lo que falte ('+cf.format(st.m-s)+') lo pone quien pagó':'')):''); };
+    const g2=el('div','planGrid');
+    P.filter(p=>st.entre.includes(p.id)).forEach(p=>{ g2.append(lbl('Le toca a '+p.n,moneyInput(()=>st.partes[p.id]||null,x=>{ st.partes[p.id]=x; },act,()=>{},p.n))); });
+    const ig=el('button','btn'); ig.type='button'; ig.textContent='Rellenar en partes iguales'; ig.addEventListener('click',()=>{ const q=P.filter(p=>st.entre.includes(p.id)); if(!(st.m>0)||!q.length){ toast('Escribe primero el monto'); return; } q.forEach(p=>{ st.partes[p.id]=Math.round(st.m/q.length*100)/100; }); pintaDist(); });
+    dbox.append(g2,suma,ig); act();
+  };
+  cd.addEventListener('change',()=>{ st.dist=cd.checked; pintaDist(); });
+  ent.querySelectorAll('input').forEach(ck=>ck.addEventListener('change',()=>{ if(st.dist) pintaDist(); }));
+  pintaDist();
   const lr=el('label','kitChk'); lr.style.cssText='display:flex; gap:8px; align-items:center; margin-top:10px'; const cr=el('input'); cr.type='checkbox'; cr.checked=!!st.rep; cr.addEventListener('change',()=>{ st.rep=cr.checked; }); lr.append(cr,document.createTextNode('Se repite todos los meses (el mismo día de la fecha elegida)')); c2.append(lr);
   const ab=el('button','btn primary'); ab.type='button'; ab.textContent='Agregar gasto'; ab.style.marginTop='10px';
   ab.addEventListener('click',()=>{
     if(!(st.m>0)){ toast('Escribe el monto'); return; }
     if(!st.entre.length){ toast('Elige entre quiénes se reparte'); return; }
     if(extras.cpGastos.length>=300){ toast('Llegaste al máximo de gastos: borra los viejos o empieza de nuevo'); return; }
-    const nombreG=capIni(st.n.trim())||'Gasto compartido', entreG=P.length===st.entre.length?[]:st.entre.slice();
+    let partesG=null;
+    if(st.dist){
+      partesG={}; P.filter(p=>st.entre.includes(p.id)).forEach(p=>{ if(st.partes[p.id]>0) partesG[p.id]=st.partes[p.id]; });
+      const sm=Object.values(partesG).reduce((a,b)=>a+b,0);
+      if(!Object.keys(partesG).length){ toast('Escribe cuánto le toca a cada persona'); return; }
+      if(sm>st.m+0.005){ toast('Las partes suman más que el monto total: revísalas'); return; }
+    }
+    const nombreG=capIni(st.n.trim())||'Gasto compartido', entreG=partesG?Object.keys(partesG):(P.length===st.entre.length?[]:st.entre.slice());
     if(st.rep){
       if((extras.cpRepite||[]).length>=20){ toast('Llegaste al máximo de gastos que se repiten (20)'); return; }
-      const tp={id:shortId(uid()),n:nombreG,m:st.m,quien:st.quien,entre:entreG.slice(),dia:Number(st.f.slice(8,10))||1,generado:st.f.slice(0,7)};
+      const tp={id:shortId(uid()),n:nombreG,m:st.m,quien:st.quien,entre:entreG.slice(),dia:Number(st.f.slice(8,10))||1,generado:st.f.slice(0,7),...(partesG?{partes:{...partesG}}:{})};
       (extras.cpRepite=extras.cpRepite||[]).push(tp);
-      extras.cpGastos.push({id:'r'+tp.id+tp.generado.replace('-',''),f:st.f,n:nombreG,quien:st.quien,m:st.m,entre:entreG,rid:tp.id});
-    } else extras.cpGastos.push({id:shortId(uid()),f:st.f,n:nombreG,quien:st.quien,m:st.m,entre:entreG});
-    st.n=''; st.m=null; st.rep=false; saveExtras(); toast('Gasto anotado'); renderKit();
+      extras.cpGastos.push({id:'r'+tp.id+tp.generado.replace('-',''),f:st.f,n:nombreG,quien:st.quien,m:st.m,entre:entreG,rid:tp.id,...(partesG?{partes:{...partesG}}:{})});
+    } else extras.cpGastos.push({id:shortId(uid()),f:st.f,n:nombreG,quien:st.quien,m:st.m,entre:entreG,...(partesG?{partes:{...partesG}}:{})});
+    st.n=''; st.m=null; st.rep=false; st.dist=false; st.partes={}; saveExtras(); toast('Gasto anotado'); renderKit();
   });
   c2.append(ab);
   /* quién le debe a quién */
@@ -269,12 +294,26 @@ function kitCompartidos(v){
     extras.cpRepite.forEach(t=>{
       const row=el('div','planTop'); row.style.cssText+='; border-top:1px solid var(--line); padding:8px 0; flex-wrap:wrap';
       const tx=el('div'); tx.style.flex='1 1 160px'; const a=el('b'); a.textContent=t.n; const b=el('span','small'); b.style.display='block';
-      b.textContent='día '+t.dia+' · pagó '+nom(t.quien)+' · entre '+((t.entre&&t.entre.length)?t.entre.map(nom).join(', '):'todos'); tx.append(a,b);
+      const ptxt=t.partes?Object.keys(t.partes).map(i=>nom(i)+' '+cf.format(t.partes[i])).join(' · '):'';
+      b.textContent='día '+t.dia+' · pagó '+nom(t.quien)+' · '+(t.partes?'montos: '+ptxt:'entre '+((t.entre&&t.entre.length)?t.entre.map(nom).join(', '):'todos')); tx.append(a,b);
       const mi=moneyInput(()=>t.m,x=>{ if(x>0) t.m=x; },()=>{},()=>{
         const g=extras.cpGastos.find(y=>y.rid===t.id&&y.f.slice(0,7)===currentMonthId()); if(g) g.m=t.m;
         saveExtras(); toast('Monto actualizado'); renderKit();
       },'Monto'); mi.style.maxWidth='140px';
-      row.append(tx,mi,delBtn(()=>{ extras.cpRepite=extras.cpRepite.filter(i=>i!==t); saveExtras(); toast('Ya no se repetirá'); renderKit(); }));
+      let ctrl=mi;
+      if(t.partes){
+        ctrl=el('div'); ctrl.style.cssText='display:flex; gap:6px; flex-wrap:wrap; flex:1 1 100%';
+        Object.keys(t.partes).forEach(i=>{
+          const old={v:t.partes[i]};
+          const inp=moneyInput(()=>t.partes[i],x=>{ if(x>0) t.partes[i]=x; },()=>{},()=>{
+            t.m=Math.round((t.m-old.v+t.partes[i])*100)/100; old.v=t.partes[i];
+            const g=extras.cpGastos.find(y=>y.rid===t.id&&y.f.slice(0,7)===currentMonthId()); if(g){ g.m=t.m; g.partes={...t.partes}; }
+            saveExtras(); toast('Monto actualizado'); renderKit();
+          },nom(i)); inp.style.maxWidth='130px'; inp.title='Le toca a '+nom(i);
+          const w=el('label','small'); w.style.cssText='display:flex; flex-direction:column; gap:2px'; w.append(nom(i),inp); ctrl.append(w);
+        });
+      }
+      row.append(tx,ctrl,delBtn(()=>{ extras.cpRepite=extras.cpRepite.filter(i=>i!==t); saveExtras(); toast('Ya no se repetirá'); renderKit(); }));
       cR.append(row);
     });
   }
@@ -301,11 +340,21 @@ function kitCompartidos(v){
       const row=el('div','planTop'); row.style.cssText+='; border-top:1px solid var(--line); padding:8px 0';
       const tx=el('div'); tx.style.flex='1'; const a=el('b'); const b=el('span','small'); b.style.display='block';
       const f=(x.f||'').split('-').reverse().join('/');
-      if(t==='g'){ a.textContent=x.n+' · '+cf.format(x.m); b.textContent=f+' · pagó '+nom(x.quien)+' · entre '+((x.entre&&x.entre.length)?x.entre.length:P.length); }
+      if(t==='g'){ a.textContent=x.n+' · '+cf.format(x.m); b.textContent=f+' · pagó '+nom(x.quien)+' · '+((x.partes&&Object.keys(x.partes).length)?'montos distintos: '+Object.keys(x.partes).map(i=>nom(i)+' '+cf.format(x.partes[i])).join(' · '):'entre '+((x.entre&&x.entre.length)?x.entre.length:P.length)); }
       else { a.textContent='Pago: '+nom(x.de)+' → '+nom(x.a)+' · '+cf.format(x.m); b.textContent=f; }
       tx.append(a,b);
       const ed=el('button','btn'); ed.type='button'; ed.textContent='✎'; ed.title='Cambiar el monto'; ed.setAttribute('aria-label','Cambiar el monto');
-      ed.addEventListener('click',()=>{ let nv=x.m; const w=el('div'); w.append(moneyInput(()=>nv,q=>{ nv=q; },()=>{},()=>{},'Monto')); modal('Cambiar monto: '+(x.n||'pago'),w,[{label:'Cancelar'},{label:'Guardar',cls:'primary',onClick:()=>{ if(!(nv>0)){ toast('Escribe un monto válido'); return false; } x.m=nv; saveExtras(); renderKit(); }}]); });
+      ed.addEventListener('click',()=>{
+        if(t==='g'&&x.partes&&Object.keys(x.partes).length){
+          const w=el('div'); const nuevo={...x.partes}; const sobra=Math.max(0,x.m-Object.values(x.partes).reduce((a,b)=>a+b,0));
+          Object.keys(x.partes).forEach(i=>{ w.append(lbl('Le toca a '+nom(i),moneyInput(()=>nuevo[i],q=>{ nuevo[i]=q; },()=>{},()=>{},nom(i)))); });
+          modal('Cambiar montos: '+x.n,w,[{label:'Cancelar'},{label:'Guardar',cls:'primary',onClick:()=>{
+            if(Object.values(nuevo).some(v=>!(v>0))){ toast('Escribe un monto válido para cada persona'); return false; }
+            x.partes=nuevo; x.m=Math.round((Object.values(nuevo).reduce((a,b)=>a+b,0)+sobra)*100)/100; saveExtras(); renderKit();
+          }}]);
+          return;
+        }
+        let nv=x.m; const w=el('div'); w.append(moneyInput(()=>nv,q=>{ nv=q; },()=>{},()=>{},'Monto')); modal('Cambiar monto: '+(x.n||'pago'),w,[{label:'Cancelar'},{label:'Guardar',cls:'primary',onClick:()=>{ if(!(nv>0)){ toast('Escribe un monto válido'); return false; } x.m=nv; saveExtras(); renderKit(); }}]); });
       row.append(tx,ed,delBtn(()=>{ if(t==='g') extras.cpGastos=extras.cpGastos.filter(i=>i!==x); else extras.cpPagos=extras.cpPagos.filter(i=>i!==x); saveExtras(); renderKit(); }));
       c4.append(row);
     });
