@@ -169,6 +169,20 @@ async function cpResumenCompartir(nombre,lin,desde,hasta){
   const blobs=await cpResumenImagenes(nombre,lin,desde,hasta);
   const arch=blobs.filter(Boolean).map((b,i)=>new File([b],'resumen-'+nombre.replace(/[^A-Za-z0-9]+/g,'-')+(blobs.length>1?'-'+(i+1):'')+'.png',{type:'image/png'}));
   if(!arch.length){ toast('No se pudo generar la imagen'); return; }
+  /* App de Android (APK): menú de compartir nativo, con el archivo guardado un momento en la caché del teléfono */
+  if(typeof lkNativo==='function'&&lkNativo()){
+    try{
+      const PL=(window.Capacitor&&Capacitor.Plugins)||{};
+      if(PL.Filesystem&&PL.Share){
+        const uris=[];
+        for(const f of arch){
+          const b64=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]||''); r.onerror=()=>rej(r.error); r.readAsDataURL(f); });
+          const w=await PL.Filesystem.writeFile({path:f.name,data:b64,directory:'CACHE'}); uris.push(w.uri);
+        }
+        await PL.Share.share({title:'Resumen para '+nombre,files:uris,dialogTitle:'Enviar resumen'}); return;
+      }
+    }catch(e){ if(e&&/cancel/i.test(String(e.message||e))) return; }
+  }
   if(navigator.canShare&&navigator.canShare({files:arch})){ try{ await navigator.share({files:arch,title:'Resumen para '+nombre}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
   arch.forEach(f=>downloadBlob(f,f.name)); toast('Imagen guardada en tus descargas: envíala por WhatsApp');
 }

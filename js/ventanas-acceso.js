@@ -2,8 +2,11 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.19.0';
+const APP_VERSION='2.19.1';
 const NOVEDADES=[
+ {v:'2.19.1', fecha:'3 dic 2026', items:[
+  'Resumen para enviar (imagen): en la app de Android ahora se abre directo el menú de compartir (WhatsApp, etc.) en vez de guardar la imagen en Descargas. Hace falta instalar el APK nuevo (2.19.0); en el navegador ya funcionaba'
+ ]},
  {v:'2.19.0', fecha:'3 dic 2026', items:[
   'Gastos compartidos: nueva casilla «Se repite todos los meses». El alquiler, la comida o los servicios que se repiten se cargan solos cada mes; si cambia un monto (por ejemplo el alquiler), lo corriges una vez en «Se repiten cada mes»',
   'Gastos compartidos: el botón ✎ en «Movimientos» te deja cambiar el monto de un gasto ya anotado (útil con servicios que varían cada mes)'
