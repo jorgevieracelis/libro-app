@@ -102,6 +102,61 @@ function kitSimula(v){
 }
 
 /* ---------- 5) Gastos compartidos ---------- */
+
+/* Resumen por persona como imagen(es) para mandar por WhatsApp: qué le toca de cada gasto compartido, menos lo que ya pagó. */
+function cpResumenLineas(persona,P,gastos,pagos,desde,hasta){
+  const ids=P.map(x=>x.id), en=r=>(!desde||(r.f||'')>=desde)&&(!hasta||(r.f||'')<=hasta);
+  const items=[]; let total=0;
+  (gastos||[]).filter(en).forEach(g=>{
+    const ent=((g.entre&&g.entre.length)?g.entre:ids).filter(i=>ids.includes(i));
+    if(!ent.includes(persona)||g.quien===persona||!ent.length) return;
+    const parte=Math.round(num(g.m)/ent.length*100)/100;
+    items.push({f:g.f,n:g.n+(ent.length>1?' (÷'+ent.length+')':''),m:parte}); total+=parte;
+  });
+  (pagos||[]).filter(en).forEach(x=>{
+    if(x.de===persona){ items.push({f:x.f,n:'Pago recibido',m:-num(x.m)}); total-=num(x.m); }
+  });
+  items.sort((a,b)=>(a.f||'')<(b.f||'')?-1:1);
+  return {items,total:Math.round(total*100)/100};
+}
+async function cpResumenImagenes(nombre,lin,desde,hasta){
+  const W=1080, POR=11, pags=Math.max(1,Math.ceil(lin.items.length/POR)), blobs=[];
+  const fd=f=>f?f.split('-').reverse().join('/'):'';
+  for(let p=0;p<pags;p++){
+    const fil=lin.items.slice(p*POR,(p+1)*POR), H=300+fil.length*80+(p===pags-1?190:60);
+    const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+    g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
+    g.fillStyle='#1f3a5f'; g.fillRect(0,0,W,150);
+    g.fillStyle='#fff'; g.font='700 52px sans-serif'; g.textBaseline='alphabetic'; g.fillText('Resumen para '+nombre,50,75);
+    g.font='400 32px sans-serif'; g.fillText((desde||hasta?('Del '+(fd(desde)||'…')+' al '+(fd(hasta)||'…')):'Todos los movimientos')+(pags>1?'  ·  hoja '+(p+1)+' de '+pags:''),50,122);
+    g.fillStyle='#667085'; g.font='600 28px sans-serif'; g.fillText('Concepto',50,215); g.textAlign='right'; g.fillText('Te toca',W-50,215); g.textAlign='left';
+    fil.forEach((r,i)=>{
+      const y=250+i*80;
+      g.fillStyle=i%2?'#f6f8fb':'#ffffff'; g.fillRect(30,y,W-60,80);
+      g.fillStyle='#101828'; g.font='500 34px sans-serif';
+      let t=r.n; while(g.measureText(t).width>640&&t.length>3) t=t.slice(0,-2); if(t!==r.n) t+='…';
+      g.fillText(t,50,y+40); g.fillStyle='#667085'; g.font='400 26px sans-serif'; g.fillText(fd(r.f),50,y+70);
+      g.fillStyle=r.m<0?'#1a7f4b':'#101828'; g.font='600 36px sans-serif'; g.textAlign='right'; g.fillText((r.m<0?'− ':'')+cf.format(Math.abs(r.m)),W-50,y+52); g.textAlign='left';
+    });
+    if(!lin.items.length){ g.fillStyle='#667085'; g.font='400 34px sans-serif'; g.fillText('No hay gastos para este período.',50,270); }
+    if(p===pags-1){
+      const y=250+fil.length*80+30;
+      g.fillStyle='#1f3a5f'; g.fillRect(30,y,W-60,110);
+      g.fillStyle='#fff'; g.font='700 38px sans-serif'; g.fillText(lin.total>0.005?'TOTAL A PAGAR':(lin.total<-0.005?'SALDO A TU FAVOR':'ESTÁS AL DÍA'),55,y+68);
+      g.textAlign='right'; g.font='700 50px sans-serif'; g.fillText(cf.format(Math.abs(lin.total)),W-55,y+72); g.textAlign='left';
+      g.fillStyle='#98a2b3'; g.font='400 24px sans-serif'; g.fillText('Libro de Finanzas',50,y+160);
+    }
+    blobs.push(await new Promise(res=>c.toBlob(res,'image/png')));
+  }
+  return blobs;
+}
+async function cpResumenCompartir(nombre,lin,desde,hasta){
+  const blobs=await cpResumenImagenes(nombre,lin,desde,hasta);
+  const arch=blobs.filter(Boolean).map((b,i)=>new File([b],'resumen-'+nombre.replace(/[^A-Za-z0-9]+/g,'-')+(blobs.length>1?'-'+(i+1):'')+'.png',{type:'image/png'}));
+  if(!arch.length){ toast('No se pudo generar la imagen'); return; }
+  if(navigator.canShare&&navigator.canShare({files:arch})){ try{ await navigator.share({files:arch,title:'Resumen para '+nombre}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+  arch.forEach(f=>downloadBlob(f,f.name)); toast('Imagen guardada en tus descargas: envíala por WhatsApp');
+}
 function kitCompartidos(v){
   const P=extras.cpPersonas, nom=id=>{ const p=P.find(x=>x.id===id); return p?p.n:'(quitada)'; };
   const c=kitSec(v,'Para un viaje, la casa o una salida: anota quién pagó cada gasto y la app calcula quién le debe a quién para quedar a mano.',true);
@@ -170,6 +225,21 @@ function kitCompartidos(v){
   const tools=el('div','tools');
   if(r.mov.length){ const sb=el('button','btn'); sb.type='button'; sb.textContent='Compartir resumen'; sb.addEventListener('click',()=>kitCompartirTexto('Gastos compartidos — Libro de Finanzas\n'+r.mov.map(m=>nom(m.de)+' le paga '+cf.format(m.m)+' a '+nom(m.a)).join('\n'),'Gastos compartidos')); tools.append(sb); }
   c3.append(tools);
+  /* resumen por persona (imagen para WhatsApp) */
+  { const c5=kitSec(v,null); const h5=el('h2'); h5.textContent='Resumen para enviar (imagen)'; c5.append(h5);
+    kitP(c5,'Elige a quién se lo mandas y el período: la app arma una o varias imágenes con lo que le toca de cada gasto, menos lo que ya pagó.');
+    const rs=kitSt.cpRes||(kitSt.cpRes={p:'',d:'',h:''});
+    if(typeof rs.p!=='string'||!rs.p||P.some(x=>x.id===rs.p)) rs.p=(P.find(x=>x.id===rs.p)||P.find(x=>x.id!==st.quien)||P[0]).n;
+    if(!rs.d){ const hoy=hoyISO(); rs.d=hoy.slice(0,8)+'01'; rs.h=hoy; }
+    const di=el('input','txt'); di.type='date'; di.value=rs.d; di.setAttribute('aria-label','Desde'); di.addEventListener('change',()=>{ rs.d=di.value; });
+    const hi=el('input','txt'); hi.type='date'; hi.value=rs.h; hi.setAttribute('aria-label','Hasta'); hi.addEventListener('change',()=>{ rs.h=hi.value; });
+    const pi=el('input','txt'); pi.type='text'; pi.maxLength=30; pi.value=rs.p; pi.placeholder='Escribe el nombre'; pi.autocomplete='off'; pi.setAttribute('aria-label','Para quién'); pi.setAttribute('list','cpResPers');
+    const pdl=el('datalist'); pdl.id='cpResPers'; P.forEach(x=>{ const o=el('option'); o.value=x.n; pdl.append(o); }); pi.addEventListener('input',()=>{ rs.p=pi.value; });
+    c5.append(pdl);
+    const g5=el('div','planGrid'); g5.append(lbl('Para',pi),lbl('Desde',di),lbl('Hasta',hi)); c5.append(g5);
+    const b5=el('button','btn primary'); b5.type='button'; b5.textContent='Crear imagen y compartir'; b5.style.marginTop='10px';
+    b5.addEventListener('click',async()=>{ const q=String(rs.p||'').trim().toLowerCase(); const per=P.find(x=>x.n.trim().toLowerCase()===q); if(!per){ toast('No encuentro a «'+String(rs.p||'').trim()+'» entre las personas de arriba: escribe su nombre igual o agrégala primero'); return; } const lin=cpResumenLineas(per.id,P,extras.cpGastos,extras.cpPagos,rs.d,rs.h); b5.disabled=true; try{ await cpResumenCompartir(per.n,lin,rs.d,rs.h); }finally{ b5.disabled=false; } });
+    c5.append(b5); }
   /* movimientos */
   if(extras.cpGastos.length||extras.cpPagos.length){
     const c4=kitSec(v,null); const h4=el('h2'); h4.textContent='Movimientos'; c4.append(h4);

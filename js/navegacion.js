@@ -127,6 +127,10 @@ function compraRapida(){
   const verTxt=el('details','small'); verTxt.hidden=true; const vtS=el('summary'); vtS.textContent='Ver lo que leí del comprobante'; const vtP=el('pre'); vtP.style.cssText='white-space:pre-wrap; margin:4px 0 0; max-height:140px; overflow:auto; font-size:12px'; verTxt.append(vtS,vtP);
   f.append(botonesComp,fiCam,fiArch,estado,verTxt);
   const iN=el('input','txt'); iN.type='text'; iN.placeholder='Ej.: Verdulería'; iN.maxLength=60; iN.autocomplete='off'; iN.setAttribute('aria-label','Concepto');
+  /* Sugerencias: comercios ya recordados (los más usados primero); al elegir uno se completa su categoría */
+  { const dl=el('datalist'); dl.id='rapComercios'; iN.setAttribute('list','rapComercios');
+    (extras.comercios||[]).slice().sort((x,y)=>(y.veces||1)-(x.veces||1)).forEach(c=>{ const o=el('option'); o.value=c.n; dl.append(o); });
+    f.append(dl); }
   const iM=el('input','txt num'); iM.type='text'; iM.inputMode='decimal'; iM.placeholder='Monto'; iM.autocomplete='off'; iM.setAttribute('aria-label','Monto');
   const iF=el('input','txt'); iF.type='date'; iF.setAttribute('aria-label','Fecha');
   iF.value=(cur===currentMonthId())?hoyISO():cur+'-01';
@@ -152,6 +156,7 @@ function compraRapida(){
     if(c&&c.cat&&!sC.value){ sC.value=c.cat; return c; }
     return c;
   };
+  iN.addEventListener('input',()=>{ const c=aplicarConocido(); if(c&&c.cat) estado.textContent='Ya conozco "'+c.n+'": categoría '+c.cat+'.'; });
   iN.addEventListener('change',()=>{ const c=aplicarConocido(); if(c&&c.cat) estado.textContent='Ya conozco "'+c.n+'": categoría '+c.cat+'.'; });
   let opLeida='';
   const leerArchivo=async(fi)=>{

@@ -2,8 +2,12 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.17.3';
+const APP_VERSION='2.18.0';
 const NOVEDADES=[
+ {v:'2.18.0', fecha:'3 dic 2026', items:[
+  'Compra rápida: mientras escribes el comercio te sugiere los que ya conoces (los más usados primero) y, al elegir uno, completa solo la categoría',
+  'Gastos compartidos: nuevo «Resumen para enviar (imagen)». Escribe el nombre de la persona y el período y la app arma una o varias imágenes con lo que le toca de cada gasto, menos lo que ya pagó, listas para mandar por WhatsApp'
+ ]},
  {v:'2.17.3', fecha:'3 dic 2026', items:[
   'Videos de ayuda: dos videos nuevos, «11. Compras del súper» (tu lista, cadenas, Mi lista y cuánto subió o bajó cada precio) y «12. Primeros pasos» (bienvenida, compartir el hogar con tu pareja y qué hacer en un teléfono nuevo). El video «Seguridad» ahora menciona el patrón del teléfono. Ya son 13 videos'
  ]},
