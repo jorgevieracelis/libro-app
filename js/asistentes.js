@@ -150,6 +150,21 @@ async function cpResumenImagenes(nombre,lin,desde,hasta){
   }
   return blobs;
 }
+/* Carga sola, una vez por mes, los gastos compartidos que se repiten. Id fijo: si dos teléfonos lo hacen a la vez no se duplica. */
+function cpGenerarRepetidos(){
+  const mes=currentMonthId(); const ids=extras.cpPersonas.map(x=>x.id); let cambio=false;
+  const dm=new Date(Number(mes.slice(0,4)),Number(mes.slice(5,7)),0).getDate();
+  (extras.cpRepite||[]).forEach(t=>{
+    if(t.generado&&t.generado>=mes) return;
+    if(!ids.includes(t.quien)) return;
+    const gid='r'+t.id+mes.replace('-','');
+    t.generado=mes; cambio=true;
+    if(extras.cpGastos.some(g=>g.id===gid)) return;
+    if(extras.cpGastos.length>=300) extras.cpGastos.shift();
+    extras.cpGastos.push({id:gid,f:mes+'-'+String(Math.min(t.dia,dm)).padStart(2,'0'),n:t.n,quien:t.quien,m:t.m,entre:(t.entre||[]).slice(),rid:t.id});
+  });
+  if(cambio) saveExtras();
+}
 async function cpResumenCompartir(nombre,lin,desde,hasta){
   const blobs=await cpResumenImagenes(nombre,lin,desde,hasta);
   const arch=blobs.filter(Boolean).map((b,i)=>new File([b],'resumen-'+nombre.replace(/[^A-Za-z0-9]+/g,'-')+(blobs.length>1?'-'+(i+1):'')+'.png',{type:'image/png'}));
@@ -158,6 +173,7 @@ async function cpResumenCompartir(nombre,lin,desde,hasta){
   arch.forEach(f=>downloadBlob(f,f.name)); toast('Imagen guardada en tus descargas: envíala por WhatsApp');
 }
 function kitCompartidos(v){
+  if(extras.cpPersonas.length>=2) cpGenerarRepetidos();
   const P=extras.cpPersonas, nom=id=>{ const p=P.find(x=>x.id===id); return p?p.n:'(quitada)'; };
   const c=kitSec(v,'Para un viaje, la casa o una salida: anota quién pagó cada gasto y la app calcula quién le debe a quién para quedar a mano.',true);
   /* personas */
@@ -201,13 +217,20 @@ function kitCompartidos(v){
     l.append(ck,document.createTextNode(' '+p.n)); ent.append(l);
   });
   c2.append(ent);
+  const lr=el('label','kitChk'); lr.style.cssText='display:flex; gap:8px; align-items:center; margin-top:10px'; const cr=el('input'); cr.type='checkbox'; cr.checked=!!st.rep; cr.addEventListener('change',()=>{ st.rep=cr.checked; }); lr.append(cr,document.createTextNode('Se repite todos los meses (el mismo día de la fecha elegida)')); c2.append(lr);
   const ab=el('button','btn primary'); ab.type='button'; ab.textContent='Agregar gasto'; ab.style.marginTop='10px';
   ab.addEventListener('click',()=>{
     if(!(st.m>0)){ toast('Escribe el monto'); return; }
     if(!st.entre.length){ toast('Elige entre quiénes se reparte'); return; }
     if(extras.cpGastos.length>=300){ toast('Llegaste al máximo de gastos: borra los viejos o empieza de nuevo'); return; }
-    extras.cpGastos.push({id:shortId(uid()),f:st.f,n:capIni(st.n.trim())||'Gasto compartido',quien:st.quien,m:st.m,entre:P.length===st.entre.length?[]:st.entre.slice()});
-    st.n=''; st.m=null; saveExtras(); toast('Gasto anotado'); renderKit();
+    const nombreG=capIni(st.n.trim())||'Gasto compartido', entreG=P.length===st.entre.length?[]:st.entre.slice();
+    if(st.rep){
+      if((extras.cpRepite||[]).length>=20){ toast('Llegaste al máximo de gastos que se repiten (20)'); return; }
+      const tp={id:shortId(uid()),n:nombreG,m:st.m,quien:st.quien,entre:entreG.slice(),dia:Number(st.f.slice(8,10))||1,generado:st.f.slice(0,7)};
+      (extras.cpRepite=extras.cpRepite||[]).push(tp);
+      extras.cpGastos.push({id:'r'+tp.id+tp.generado.replace('-',''),f:st.f,n:nombreG,quien:st.quien,m:st.m,entre:entreG,rid:tp.id});
+    } else extras.cpGastos.push({id:shortId(uid()),f:st.f,n:nombreG,quien:st.quien,m:st.m,entre:entreG});
+    st.n=''; st.m=null; st.rep=false; saveExtras(); toast('Gasto anotado'); renderKit();
   });
   c2.append(ab);
   /* quién le debe a quién */
@@ -225,6 +248,22 @@ function kitCompartidos(v){
   const tools=el('div','tools');
   if(r.mov.length){ const sb=el('button','btn'); sb.type='button'; sb.textContent='Compartir resumen'; sb.addEventListener('click',()=>kitCompartirTexto('Gastos compartidos — Libro de Finanzas\n'+r.mov.map(m=>nom(m.de)+' le paga '+cf.format(m.m)+' a '+nom(m.a)).join('\n'),'Gastos compartidos')); tools.append(sb); }
   c3.append(tools);
+  /* gastos que se repiten cada mes */
+  if((extras.cpRepite||[]).length){
+    const cR=kitSec(v,null); const hR=el('h2'); hR.textContent='Se repiten cada mes'; cR.append(hR);
+    kitP(cR,'Se cargan solos el día indicado. Cuando cambie un monto (por ejemplo el alquiler), corrígelo aquí: se actualiza el de este mes y los que vengan.');
+    extras.cpRepite.forEach(t=>{
+      const row=el('div','planTop'); row.style.cssText+='; border-top:1px solid var(--line); padding:8px 0; flex-wrap:wrap';
+      const tx=el('div'); tx.style.flex='1 1 160px'; const a=el('b'); a.textContent=t.n; const b=el('span','small'); b.style.display='block';
+      b.textContent='día '+t.dia+' · pagó '+nom(t.quien)+' · entre '+((t.entre&&t.entre.length)?t.entre.map(nom).join(', '):'todos'); tx.append(a,b);
+      const mi=moneyInput(()=>t.m,x=>{ if(x>0) t.m=x; },()=>{},()=>{
+        const g=extras.cpGastos.find(y=>y.rid===t.id&&y.f.slice(0,7)===currentMonthId()); if(g) g.m=t.m;
+        saveExtras(); toast('Monto actualizado'); renderKit();
+      },'Monto'); mi.style.maxWidth='140px';
+      row.append(tx,mi,delBtn(()=>{ extras.cpRepite=extras.cpRepite.filter(i=>i!==t); saveExtras(); toast('Ya no se repetirá'); renderKit(); }));
+      cR.append(row);
+    });
+  }
   /* resumen por persona (imagen para WhatsApp) */
   { const c5=kitSec(v,null); const h5=el('h2'); h5.textContent='Resumen para enviar (imagen)'; c5.append(h5);
     kitP(c5,'Elige a quién se lo mandas y el período: la app arma una o varias imágenes con lo que le toca de cada gasto, menos lo que ya pagó.');
@@ -251,7 +290,9 @@ function kitCompartidos(v){
       if(t==='g'){ a.textContent=x.n+' · '+cf.format(x.m); b.textContent=f+' · pagó '+nom(x.quien)+' · entre '+((x.entre&&x.entre.length)?x.entre.length:P.length); }
       else { a.textContent='Pago: '+nom(x.de)+' → '+nom(x.a)+' · '+cf.format(x.m); b.textContent=f; }
       tx.append(a,b);
-      row.append(tx,delBtn(()=>{ if(t==='g') extras.cpGastos=extras.cpGastos.filter(i=>i!==x); else extras.cpPagos=extras.cpPagos.filter(i=>i!==x); saveExtras(); renderKit(); }));
+      const ed=el('button','btn'); ed.type='button'; ed.textContent='✎'; ed.title='Cambiar el monto'; ed.setAttribute('aria-label','Cambiar el monto');
+      ed.addEventListener('click',()=>{ let nv=x.m; const w=el('div'); w.append(moneyInput(()=>nv,q=>{ nv=q; },()=>{},()=>{},'Monto')); modal('Cambiar monto: '+(x.n||'pago'),w,[{label:'Cancelar'},{label:'Guardar',cls:'primary',onClick:()=>{ if(!(nv>0)){ toast('Escribe un monto válido'); return false; } x.m=nv; saveExtras(); renderKit(); }}]); });
+      row.append(tx,ed,delBtn(()=>{ if(t==='g') extras.cpGastos=extras.cpGastos.filter(i=>i!==x); else extras.cpPagos=extras.cpPagos.filter(i=>i!==x); saveExtras(); renderKit(); }));
       c4.append(row);
     });
     const rb=el('button','btn danger'); rb.type='button'; rb.textContent='Borrar todos los movimientos'; rb.style.marginTop='10px';

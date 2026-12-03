@@ -2,8 +2,12 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.18.0';
+const APP_VERSION='2.19.0';
 const NOVEDADES=[
+ {v:'2.19.0', fecha:'3 dic 2026', items:[
+  'Gastos compartidos: nueva casilla «Se repite todos los meses». El alquiler, la comida o los servicios que se repiten se cargan solos cada mes; si cambia un monto (por ejemplo el alquiler), lo corriges una vez en «Se repiten cada mes»',
+  'Gastos compartidos: el botón ✎ en «Movimientos» te deja cambiar el monto de un gasto ya anotado (útil con servicios que varían cada mes)'
+ ]},
  {v:'2.18.0', fecha:'3 dic 2026', items:[
   'Compra rápida: mientras escribes el comercio te sugiere los que ya conoces (los más usados primero) y, al elegir uno, completa solo la categoría',
   'Gastos compartidos: nuevo «Resumen para enviar (imagen)». Escribe el nombre de la persona y el período y la app arma una o varias imágenes con lo que le toca de cada gasto, menos lo que ya pagó, listas para mandar por WhatsApp'

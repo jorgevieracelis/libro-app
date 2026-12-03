@@ -4,14 +4,14 @@
 /* Se guardan en un solo documento (hogares/{id}/ahorro/extras), que las reglas ya permiten. */
 const CATS_PRESU=CATS.concat(['Plataformas y servicios','Tarjeta de crédito']);
 const presuExtra=new Set();
-let extras={presupuesto:{},deudas:[],metas:[],repetidos:[],comercios:[],ops:[],recurrentes:[],extraDeuda:null,orden:'bola',feBase:null,feMeses:3,cpPersonas:[],cpGastos:[],cpPagos:[]};
+let extras={presupuesto:{},deudas:[],metas:[],repetidos:[],comercios:[],ops:[],recurrentes:[],extraDeuda:null,orden:'bola',feBase:null,feMeses:3,cpPersonas:[],cpGastos:[],cpPagos:[],cpRepite:[]};
 const extrasRef=()=>FS.doc(db,'hogares',hogarId,'ahorro','extras');
 const posOrNull=v=>(typeof v==='number'&&isFinite(v)&&v>=0)?v:null;
 const shortId=x=>String(x||uid()).replace(/[^A-Za-z0-9]/g,'').slice(0,20)||uid();
 function normExtras(d){
   d=(d&&typeof d==='object')?d:{};
   const o={presupuesto:{},deudas:[],metas:[],repetidos:[],comercios:[],ops:[],recurrentes:[],extraDeuda:posOrNull(d.extraDeuda),orden:d.orden==='avalancha'?'avalancha':'bola',
-    feBase:posOrNull(d.feBase),feMeses:Math.min(24,Math.max(1,Math.round(Number(d.feMeses))||3)),cpPersonas:[],cpGastos:[],cpPagos:[]};
+    feBase:posOrNull(d.feBase),feMeses:Math.min(24,Math.max(1,Math.round(Number(d.feMeses))||3)),cpPersonas:[],cpGastos:[],cpPagos:[],cpRepite:[]};
   if(d.presupuesto&&typeof d.presupuesto==='object') CATS_PRESU.forEach(c=>{ const v=posOrNull(d.presupuesto[c]); if(v>0) o.presupuesto[c]=v; });
   (Array.isArray(d.deudas)?d.deudas:[]).slice(0,40).forEach(x=>{ if(x&&typeof x==='object') o.deudas.push({id:shortId(x.id),n:String(x.n||'').slice(0,80),saldo:posOrNull(x.saldo),cuota:posOrNull(x.cuota),tasa:posOrNull(x.tasa)}); });
   (Array.isArray(d.metas)?d.metas:[]).slice(0,40).forEach(x=>{ if(x&&typeof x==='object') o.metas.push({id:shortId(x.id),n:String(x.n||'').slice(0,80),meta:posOrNull(x.meta),ahorrado:posOrNull(x.ahorrado),fecha:MES_RE.test(x.fecha||'')?x.fecha:'',inicio:MES_RE.test(x.inicio||'')?x.inicio:''}); });
@@ -27,7 +27,11 @@ function normExtras(d){
   /* Asistentes: gastos compartidos (personas, gastos y pagos entre ellas) */
   (Array.isArray(d.cpPersonas)?d.cpPersonas:[]).slice(0,8).forEach(x=>{ if(x&&typeof x==='object'&&String(x.n||'').trim()) o.cpPersonas.push({id:shortId(x.id),n:String(x.n).slice(0,30)}); });
   (Array.isArray(d.cpGastos)?d.cpGastos:[]).slice(-300).forEach(x=>{
-    if(x&&typeof x==='object'&&posOrNull(x.m)>0&&String(x.quien||'').trim()) o.cpGastos.push({id:shortId(x.id),f:/^\d{4}-\d{2}-\d{2}$/.test(x.f||'')?x.f:'',n:String(x.n||'').slice(0,60),quien:shortId(x.quien),m:posOrNull(x.m),entre:(Array.isArray(x.entre)?x.entre:[]).slice(0,8).map(shortId)});
+    if(x&&typeof x==='object'&&posOrNull(x.m)>0&&String(x.quien||'').trim()) o.cpGastos.push({id:shortId(x.id),f:/^\d{4}-\d{2}-\d{2}$/.test(x.f||'')?x.f:'',n:String(x.n||'').slice(0,60),quien:shortId(x.quien),m:posOrNull(x.m),entre:(Array.isArray(x.entre)?x.entre:[]).slice(0,8).map(shortId),...(x.rid?{rid:shortId(x.rid)}:{})});
+  });
+  /* Gastos compartidos que se repiten cada mes (se cargan solos el día elegido) */
+  (Array.isArray(d.cpRepite)?d.cpRepite:[]).slice(0,20).forEach(x=>{
+    if(x&&typeof x==='object'&&posOrNull(x.m)>0&&String(x.quien||'').trim()) o.cpRepite.push({id:shortId(x.id),n:String(x.n||'').slice(0,60),m:posOrNull(x.m),quien:shortId(x.quien),entre:(Array.isArray(x.entre)?x.entre:[]).slice(0,8).map(shortId),dia:Math.min(31,Math.max(1,Math.round(Number(x.dia))||1)),generado:MES_RE.test(x.generado||'')?x.generado:''});
   });
   (Array.isArray(d.cpPagos)?d.cpPagos:[]).slice(-200).forEach(x=>{
     if(x&&typeof x==='object'&&posOrNull(x.m)>0&&String(x.de||'').trim()&&String(x.a||'').trim()) o.cpPagos.push({id:shortId(x.id),f:/^\d{4}-\d{2}-\d{2}$/.test(x.f||'')?x.f:'',de:shortId(x.de),a:shortId(x.a),m:posOrNull(x.m)});
