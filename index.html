@@ -702,8 +702,8 @@ main{animation:vistaIn .28s ease both}
 .heroMain .lab{display:block; font-size:12px; opacity:.8; text-transform:uppercase; letter-spacing:.08em}
 .heroMain .big{display:block; font-size:clamp(26px,7vw,36px); font-weight:800; letter-spacing:-.03em; margin:2px 0 12px; font-variant-numeric:tabular-nums; color:#fff}
 .heroMain .big.neg{color:#ffb4b4}
-.heroChips{display:flex; gap:8px; flex-wrap:wrap}
-.hchip{display:flex; align-items:center; gap:8px; padding:7px 12px; border-radius:99px; background:rgba(255,255,255,.12); font-size:12px; white-space:nowrap}
+.heroChips{display:flex; flex-direction:column; gap:6px}
+.hchip{display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; padding:0; background:none; font-size:12px; min-width:0}
 .hchip i{width:8px; height:8px; border-radius:50%; background:#8fb4ff} .hchip.out i{background:var(--ring)}
 .hchip b{font-size:13px; font-variant-numeric:tabular-nums}
 .quick{display:flex; gap:10px; flex-wrap:wrap; margin:0 0 16px}
@@ -879,7 +879,7 @@ body.modalOpen #fabRapido{display:none}
   .tbl td:first-child,.tbl th:first-child{min-width:62px}
   .card{padding:14px 12px 12px}
   .hero{padding:16px 14px; gap:12px} .ringBox{width:92px; height:92px} .ringTxt b{font-size:18px}
-  .hchip{padding:6px 10px}
+  .hchip{padding:0}
 }
 .card .tot{white-space:nowrap}
 .masList{display:grid; gap:10px; margin-top:4px}

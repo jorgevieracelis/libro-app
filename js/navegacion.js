@@ -133,15 +133,27 @@ function compraRapida(){
   const verTxt=el('details','small'); verTxt.hidden=true; const vtS=el('summary'); vtS.textContent='Ver lo que leí del comprobante'; const vtP=el('pre'); vtP.style.cssText='white-space:pre-wrap; margin:4px 0 0; max-height:140px; overflow:auto; font-size:12px'; verTxt.append(vtS,vtP);
   f.append(botonesComp,fiCam,fiArch,estado,verTxt);
   const iN=el('input','txt'); iN.type='text'; iN.placeholder='Ej.: Verdulería'; iN.maxLength=60; iN.autocomplete='off'; iN.setAttribute('aria-label','Concepto');
-  /* Sugerencias: comercios ya recordados (los más usados primero); al elegir uno se completa su categoría */
-  { const dl=el('datalist'); dl.id='rapComercios'; iN.setAttribute('list','rapComercios');
-    (extras.comercios||[]).slice().sort((x,y)=>(y.veces||1)-(x.veces||1)).forEach(c=>{ const o=el('option'); o.value=c.n; dl.append(o); });
-    f.append(dl); }
   const iM=el('input','txt num'); iM.type='text'; iM.inputMode='decimal'; iM.placeholder='Monto'; iM.autocomplete='off'; iM.setAttribute('aria-label','Monto');
   const iF=el('input','txt'); iF.type='date'; iF.setAttribute('aria-label','Fecha');
   iF.value=(cur===currentMonthId())?hoyISO():cur+'-01';
   const sC=catSelect('',()=>{});
-  f.append(lab('Concepto',iN),lab('Monto',iM),lab('Fecha',iF),lab('Categoría',sC));
+  /* Sugerencias de comercios ya recordados: aparecen solo mientras escribes (máximo 6, los más usados primero) y se cierran al elegir uno */
+  const sug=el('div'); sug.hidden=true; sug.style.cssText='display:flex; flex-direction:column; gap:4px; margin:2px 0 6px';
+  const pintaSug=()=>{
+    sug.replaceChildren(); const q=normComercio(iN.value); if(!q){ sug.hidden=true; return; }
+    const m=(extras.comercios||[]).filter(c=>c.k&&c.k.includes(q)&&c.k!==q).sort((x,y)=>(y.veces||1)-(x.veces||1)).slice(0,6);
+    if(!m.length){ sug.hidden=true; return; }
+    m.forEach(c=>{
+      const b=el('button','btn'); b.type='button'; b.textContent=c.n; b.style.cssText='text-align:left; justify-content:flex-start';
+      b.addEventListener('mousedown',e=>e.preventDefault());
+      b.addEventListener('click',()=>{ iN.value=c.n; sug.hidden=true; const k=aplicarConocido(); if(k&&k.cat) estado.textContent='Ya conozco "'+k.n+'": categoría '+k.cat+'.'; iM.focus(); });
+      sug.append(b);
+    });
+    sug.hidden=false;
+  };
+  iN.addEventListener('input',pintaSug);
+  iN.addEventListener('blur',()=>setTimeout(()=>{ sug.hidden=true; },200));
+  f.append(lab('Concepto',iN),sug,lab('Monto',iM),lab('Fecha',iF),lab('Categoría',sC));
   let sQ=null;
   const qDeFecha=()=>{ const d=Number((iF.value||'').slice(8,10)); const m=(iF.value||'').slice(0,7); return (months[m]&&d)?qDeDia(d):qDeDia(Number(hoyISO().slice(8,10))); };
   if(QS.length>1){

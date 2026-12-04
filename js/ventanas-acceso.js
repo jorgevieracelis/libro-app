@@ -2,8 +2,12 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.21.0';
+const APP_VERSION='2.21.1';
 const NOVEDADES=[
+ {v:'2.21.1', fecha:'4 dic 2026', items:[
+  'Corregido: en la compra rápida la lista de comercios se abría sola y no se podía cerrar; ahora las sugerencias aparecen solo mientras escribes (máximo 6, los más usados primero) y se cierran al elegir uno',
+  'Corregido: en el Resumen, los renglones de «Ingresos totales» y «Egresos totales» se salían de la tarjeta de color; ahora van sin recuadro y siempre caben'
+ ]},
  {v:'2.21.0', fecha:'3 dic 2026', items:[
   'Gastos compartidos: los días 14-15 y los dos últimos del mes aparece un recuadro «Hoy toca mandar el resumen» con el botón «Crear resumen» para cada persona que debe algo; la ficha en Asistentes también lo avisa',
   'Gastos compartidos: al tocar «Ya pagó» puedes anotarlo de una vez como ingreso en tu libro (un solo paso en vez de dos)',
