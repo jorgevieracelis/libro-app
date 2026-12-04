@@ -924,6 +924,16 @@ body.modalOpen #fabRapido{display:none}
 @keyframes spUp{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
 @keyframes spWave{0%,60%,100%{transform:translateY(0); opacity:.5} 30%{transform:translateY(-7px); opacity:1}}
 @media (prefers-reduced-motion: reduce){ .spLogo .sp1{stroke-dasharray:70 100!important} }
+/* Letra grande del teléfono (Ajustes → Tamaño de fuente): que nada se salga de su caja */
+@media (max-width:640px){
+  #bottomNav:not([hidden]){grid-template-columns:repeat(5,minmax(0,1fr))}
+  #bottomNav button{min-width:0; overflow:hidden; font-size:min(11px,2.2vw); letter-spacing:-.02em}
+  .ringTxt span{font-size:min(10px,2.4vw); letter-spacing:.03em; max-width:88%}
+  .ringTxt b{max-width:92%}
+  .heroMain .big{font-size:clamp(20px,5.6vw,28px); white-space:nowrap; max-width:100%; overflow:hidden}
+  /* tablas anchas: se deslizan de lado y se ve una sombra en el borde que lo avisa */
+  .tbl-wrap{background:linear-gradient(to right,var(--card) 30%,transparent),linear-gradient(to right,transparent,var(--card) 70%) 100% 0,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.35),transparent),radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.35),transparent) 100% 0; background-repeat:no-repeat; background-size:36px 100%,36px 100%,14px 100%,14px 100%; background-attachment:local,local,scroll,scroll}
+}
 </style>
 </head>
 <body>

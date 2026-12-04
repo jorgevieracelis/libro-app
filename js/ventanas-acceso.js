@@ -2,8 +2,11 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.21.1';
+const APP_VERSION='2.21.2';
 const NOVEDADES=[
+ {v:'2.21.2', fecha:'4 dic 2026', items:[
+  'Letra grande del teléfono: si en Ajustes pones el tamaño de letra más grande, la app ahora se adapta: la barra de abajo, el aro de «gastado» y el balance del Resumen ya no se cortan, y las tablas anchas se deslizan de lado con una sombra que lo avisa'
+ ]},
  {v:'2.21.1', fecha:'4 dic 2026', items:[
   'Corregido: en la compra rápida la lista de comercios se abría sola y no se podía cerrar; ahora las sugerencias aparecen solo mientras escribes (máximo 6, los más usados primero) y se cierran al elegir uno',
   'Corregido: en el Resumen, los renglones de «Ingresos totales» y «Egresos totales» se salían de la tarjeta de color; ahora van sin recuadro y siempre caben'
