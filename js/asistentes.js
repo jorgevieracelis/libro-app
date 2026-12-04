@@ -152,6 +152,41 @@ async function cpResumenImagenes(nombre,lin,desde,hasta){
   }
   return blobs;
 }
+/* ---------- Aviso del resumen: los días 14-15 y los dos últimos del mes se ofrece mandar el resumen de la quincena ---------- */
+function cpAvisoPersonas(hoy){
+  const per=cpPeriodoAviso(hoy); if(!per||extras.cpPersonas.length<2) return null;
+  const P=extras.cpPersonas, out=[];
+  P.forEach(p=>{ const lin=cpResumenLineas(p.id,P,extras.cpGastos,extras.cpPagos,per.desde,per.hasta); if(lin.total>0.005) out.push({p,lin}); });
+  return out.length?{per,out}:null;
+}
+/* Recordatorio en el teléfono (solo app de Android): notificación local el día 15 y el último día del mes a las 9:00 */
+function cpAvisoPlugin(){ const PL=(window.Capacitor&&Capacitor.Plugins)||{}; return PL.LocalNotifications||null; }
+function cpAvisoFechas(){
+  const out=[], ahora=Date.now(), d0=new Date();
+  for(let k=0;k<3;k++){ const y=d0.getFullYear(), mo=d0.getMonth()+k, ult=new Date(y,mo+1,0).getDate(); [15,ult].forEach(dia=>{ const f=new Date(y,mo,dia,9,0,0); if(f.getTime()>ahora) out.push(f); }); }
+  return out.slice(0,4);
+}
+async function cpAvisoProgramar(){
+  const L=cpAvisoPlugin(); if(!L) return false;
+  const ids=[1,2,3,4].map(i=>({id:7100+i}));
+  try{ await L.cancel({notifications:ids}); }catch(e){}
+  await L.schedule({notifications:cpAvisoFechas().map((at,i)=>({id:7101+i,title:'Libro de Finanzas',body:'Hoy toca mandar el resumen de gastos compartidos.',schedule:{at,allowWhileIdle:true}}))});
+  return true;
+}
+async function cpAvisoActivar(){
+  const L=cpAvisoPlugin(); if(!L){ toast('Para esto instala el APK nuevo de la app de Android'); return false; }
+  try{
+    let pm=await L.checkPermissions(); if(pm.display!=='granted') pm=await L.requestPermissions();
+    if(pm.display!=='granted'){ toast('Permite las notificaciones de la app en los ajustes del teléfono'); return false; }
+    await cpAvisoProgramar(); try{ localStorage.setItem('lfh.cpAviso','1'); }catch(e){}
+    toast('Listo: te aviso el 15 y el último día del mes a las 9:00'); return true;
+  }catch(e){ toast('No se pudo activar el aviso'); return false; }
+}
+async function cpAvisoQuitar(){
+  const L=cpAvisoPlugin(); try{ if(L) await L.cancel({notifications:[1,2,3,4].map(i=>({id:7100+i}))}); }catch(e){}
+  try{ localStorage.removeItem('lfh.cpAviso'); }catch(e){}
+  toast('Aviso desactivado');
+}
 /* Carga sola, una vez por mes, los gastos compartidos que se repiten. Id fijo: si dos teléfonos lo hacen a la vez no se duplica. */
 function cpGenerarRepetidos(){
   const mes=currentMonthId(); const ids=extras.cpPersonas.map(x=>x.id); let cambio=false;
@@ -192,6 +227,20 @@ function kitCompartidos(v){
   if(extras.cpPersonas.length>=2) cpGenerarRepetidos();
   const P=extras.cpPersonas, nom=id=>{ const p=P.find(x=>x.id===id); return p?p.n:'(quitada)'; };
   const c=kitSec(v,'Para un viaje, la casa o una salida: anota quién pagó cada gasto y la app calcula quién le debe a quién para quedar a mano.',true);
+  { const av=cpAvisoPersonas();
+    if(av){
+      const bx=el('div'); bx.style.cssText='margin:6px 0 12px; padding:12px; border:2px solid var(--accent,#f59e0b); border-radius:12px';
+      const tt=el('b'); tt.textContent='🔔 Hoy toca mandar el resumen ('+av.per.etq+')'; bx.append(tt);
+      av.out.forEach(x=>{
+        const row=el('div'); row.style.cssText='display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px';
+        const tx=el('span'); tx.style.flex='1 1 140px'; tx.textContent=x.p.n+' · '+cf.format(x.lin.total);
+        const bt=el('button','btn primary'); bt.type='button'; bt.textContent='Crear resumen';
+        bt.addEventListener('click',async()=>{ bt.disabled=true; try{ await cpResumenCompartir(x.p.n,x.lin,av.per.desde,av.per.hasta); }finally{ bt.disabled=false; } });
+        row.append(tx,bt); bx.append(row);
+      });
+      c.append(bx);
+    }
+  }
   /* personas */
   const t0=el('p'); t0.style.cssText='margin:6px 4px; font-weight:700'; t0.textContent='Quiénes comparten'; c.append(t0);
   const chips=el('div','kitChips');
@@ -281,7 +330,27 @@ function kitCompartidos(v){
     const row=el('div','planTop'); row.style.margin='8px 0';
     const tx=el('b'); tx.style.flex='1'; tx.textContent=nom(m.de)+' le paga '+cf.format(m.m)+' a '+nom(m.a);
     const pb=el('button','btn'); pb.type='button'; pb.textContent='Ya pagó';
-    pb.addEventListener('click',()=>{ if(extras.cpPagos.length>=200) extras.cpPagos.shift(); extras.cpPagos.push({id:shortId(uid()),f:hoyISO(),de:m.de,a:m.a,m:m.m}); saveExtras(); toast('Pago registrado'); renderKit(); });
+    pb.addEventListener('click',()=>{
+      const w=el('div'); const p0=el('p'); p0.textContent=nom(m.de)+' le paga '+cf.format(m.m)+' a '+nom(m.a)+'.'; w.append(p0);
+      const lk=el('label','kitChk'); lk.style.cssText='display:flex; gap:8px; align-items:center'; const ck=el('input'); ck.type='checkbox'; ck.checked=!!(cur&&months[cur]);
+      lk.append(ck,document.createTextNode('Anotarlo también como ingreso en mi libro')); w.append(lk);
+      const nm=el('input','txt'); nm.type='text'; nm.maxLength=60; nm.value='Aporte '+nom(m.de); nm.setAttribute('aria-label','Nombre del ingreso'); nm.style.cssText='width:100%; box-sizing:border-box; margin-top:8px'; w.append(nm);
+      const ayu=el('p','small'); ayu.textContent='Se agrega como ingreso variable en la quincena de hoy. Si ya lo anotaste a mano, desmarca la casilla.'; w.append(ayu);
+      modal('Registrar pago',w,[{label:'Cancelar'},{label:'Registrar',cls:'primary',onClick:()=>{
+        if(extras.cpPagos.length>=200) extras.cpPagos.shift();
+        extras.cpPagos.push({id:shortId(uid()),f:hoyISO(),de:m.de,a:m.a,m:m.m});
+        let extra='';
+        if(ck.checked&&cur&&months[cur]){
+          const hoyMes=currentMonthId(), mId=months[hoyMes]?hoyMes:cur;
+          const dq=qDeDia(Number(hoyISO().slice(8,10))), q=(mId===hoyMes&&QS.includes(dq))?dq:QS[0];
+          const arr=months[mId][q].ingresosVar; let row=arr.find(r=>isBlank(r,'ingresosVar')); if(!row){ row=blank('ingresosVar'); arr.push(row); }
+          row.n=capIni(nm.value.trim())||('Aporte '+nom(m.de)); row.m=m.m; padSec(months[mId][q],'ingresosVar');
+          if(mId===cur) renderList(q,'ingresosVar'); refreshComputed(); markDirty(mId);
+          extra=' y anotado como ingreso en '+monthLabel(mId)+' · '+qname(q);
+        }
+        saveExtras(); toast('Pago registrado'+extra); renderKit();
+      }}]);
+    });
     row.append(tx,pb); c3.append(row);
   });
   const tools=el('div','tools');
@@ -316,6 +385,12 @@ function kitCompartidos(v){
       row.append(tx,ctrl,delBtn(()=>{ extras.cpRepite=extras.cpRepite.filter(i=>i!==t); saveExtras(); toast('Ya no se repetirá'); renderKit(); }));
       cR.append(row);
     });
+  }
+  if(typeof lkNativo==='function'&&lkNativo()){
+    const cv=kitSec(v,null); const lv=el('label','kitChk'); lv.style.cssText='display:flex; gap:8px; align-items:center'; const cc=el('input'); cc.type='checkbox';
+    try{ cc.checked=localStorage.getItem('lfh.cpAviso')==='1'; }catch(e){}
+    cc.addEventListener('change',async()=>{ if(cc.checked){ if(!(await cpAvisoActivar())) cc.checked=false; } else cpAvisoQuitar(); });
+    lv.append(cc,document.createTextNode('Avisarme en el teléfono el día 15 y el último día del mes (a las 9:00)')); cv.append(lv);
   }
   /* resumen por persona (imagen para WhatsApp) */
   { const c5=kitSec(v,null); const h5=el('h2'); h5.textContent='Resumen para enviar (imagen)'; c5.append(h5);
@@ -513,7 +588,7 @@ function kitResumen(k){
   try{
     if(!cur||!months[cur]) return '';
     if(k==='fondo'){ const ids=Object.keys(months).filter(m=>m<=cur).sort(), ap=ids.reduce((s,id)=>s+monthTotals(id).fondo,0), r=feCalc(num(extras.feBase)+ap,kitPromMeses(cur,6).egresos,extras.feMeses); return r?('Cubres '+kitNum1(r.meses)+(kitNum1(r.meses)==='1'?' mes':' meses')):''; }
-    if(k==='compartidos'){ if(extras.cpPersonas.length<2) return 'Sin configurar'; const r=cpSaldos(extras.cpPersonas,extras.cpGastos,extras.cpPagos); return r.mov.length?(r.mov.length+(r.mov.length===1?' pago pendiente':' pagos pendientes')):'Todo a mano'; }
+    if(k==='compartidos'){ if(extras.cpPersonas.length<2) return 'Sin configurar'; const r=cpSaldos(extras.cpPersonas,extras.cpGastos,extras.cpPagos); if(cpAvisoPersonas()) return '🔔 Toca mandar el resumen'; return r.mov.length?(r.mov.length+(r.mov.length===1?' pago pendiente':' pagos pendientes')):'Todo a mano'; }
     if(k==='subs'){ const l=kitSubsDatos(); return l.length?(l.length+' · '+cf.format(l.reduce((s,x)=>s+x.m,0))+'/mes'):''; }
     if(k==='reporte') return monthLabel(cur);
     if(k==='alertas'){ const r=kitAlertasDatos(); if(!r||r.n<2) return 'Faltan meses'; return r.alertas.length?(r.alertas.length+(r.alertas.length===1?' aviso':' avisos')):'Todo en orden'; }

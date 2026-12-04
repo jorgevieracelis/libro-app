@@ -82,6 +82,14 @@ function deudasComparar(ds,extra){
 /* ---------- 5) Gastos compartidos ---------- */
 /* personas: [{id,n}] · gastos: [{id,m,quien,entre:[ids]}] (entre vacío = todos) · pagos: [{id,m,de,a}] (de le pagó a).
    Devuelve el saldo de cada persona (+ le deben, − debe) y la lista mínima de pagos para quedar a mano. */
+/* Días en que se ofrece mandar el resumen: 14-15 (quincena del 1 al 15) y los dos últimos del mes (del 16 al fin) */
+function cpPeriodoAviso(hoy){
+  const d=hoy||new Date(), dia=d.getDate(), y=d.getFullYear(), m=d.getMonth(), ult=new Date(y,m+1,0).getDate();
+  const f=n=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(n).padStart(2,'0');
+  if(dia>=14&&dia<=15) return {desde:f(1),hasta:f(15),etq:'del 1 al 15'};
+  if(dia>=ult-1) return {desde:f(16),hasta:f(ult),etq:'del 16 al '+ult};
+  return null;
+}
 function cpSaldos(personas,gastos,pagos){
   const ids=(personas||[]).map(p=>p.id), s={};
   ids.forEach(i=>{ s[i]=0; });

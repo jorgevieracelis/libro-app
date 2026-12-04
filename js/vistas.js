@@ -536,6 +536,7 @@ function buildHerramientas(){
     const se=$('#sesion',v); const ts=se.nextSibling, ln=ts&&ts.nextSibling; se.style.marginTop='0';
     cuenta.append(se); if(ts) cuenta.append(ts); if(ln) cuenta.append(ln); }
   vo.append(cuenta);
+  try{ vo.append(dpTarjeta()); }catch(e){}
   { const imp=secDe('Herramientas'); if(imp){ const h2=imp.querySelector('h2'); h2.textContent='Importación'; } }
   v._opc=vo;
   premiumProtegerHerramientas(v);

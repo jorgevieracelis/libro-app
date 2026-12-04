@@ -266,3 +266,6 @@ function compraRapida(){
   },{passive:true});
   document.addEventListener('touchcancel',()=>{ y0=null; dy=0; oculta(); },{passive:true});
 })();
+
+/* Recordatorio de gastos compartidos: se vuelve a programar cada vez que se abre la app (solo app de Android y si está activado) */
+setTimeout(()=>{ try{ if(typeof lkNativo==='function'&&lkNativo()&&localStorage.getItem('lfh.cpAviso')==='1'&&typeof cpAvisoProgramar==='function') cpAvisoProgramar(); }catch(e){} },8000);

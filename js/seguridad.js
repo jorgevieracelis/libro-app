@@ -307,3 +307,88 @@ function idleCerrar(){
 }
 ['pointerdown','keydown','scroll'].forEach(ev=>document.addEventListener(ev,()=>{ if(me) idleMarcar(false); },{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&me){ if(idleExpirado()) idleCerrar(); else idleMarcar(true); } });
+
+/* ---------- Verificación en dos pasos (opcional): código de 6 números de una app autenticadora (Google Authenticator, etc.) ---------- */
+/* Hay que activarla una vez en Firebase (Authentication → Método de acceso → Autenticación multifactor → TOTP). Si no está activada, la app lo avisa y todo sigue igual. */
+function dpFactores(){ try{ return AU.multiFactor(auth.currentUser).enrolledFactors.filter(f=>f.factorId==='totp'); }catch(e){ return []; } }
+function dpError(e){
+  const c=(e&&e.code)||'';
+  if(c==='auth/requires-recent-login') return 'Por seguridad, cierra sesión, vuelve a entrar con tu clave y repite este paso.';
+  if(c==='auth/operation-not-allowed'||c==='auth/unsupported-first-factor'||c==='auth/admin-restricted-operation') return 'La verificación en dos pasos todavía no está activada en Firebase (hay que activarla una vez en la consola).';
+  if(c==='auth/unverified-email') return 'Primero verifica tu correo.';
+  if(c==='auth/invalid-verification-code'||c==='auth/code-expired') return 'Ese código no es correcto o venció. Escribe el que muestra tu app ahora.';
+  if(c==='auth/network-request-failed') return 'Sin conexión a internet.';
+  return 'No se pudo completar ('+(c||'error')+').';
+}
+/* Pantalla de ingreso: la cuenta tiene el segundo paso activado y pide el código. Devuelve una promesa que termina cuando entra o se cancela. */
+function dpDesafio(e){
+  const res=AU.getMultiFactorResolver(auth,e);
+  const hint=(res.hints||[]).find(h=>h.factorId==='totp');
+  if(!hint) return Promise.reject(e);
+  return new Promise((ok,no)=>{
+    const w=el('div'); const p=el('p'); p.textContent='Abre tu app autenticadora y escribe el código de 6 números de «Libro de Finanzas».'; w.append(p);
+    const inp=el('input','txt'); inp.type='text'; inp.inputMode='numeric'; inp.maxLength=6; inp.autocomplete='one-time-code'; inp.setAttribute('aria-label','Código de 6 números'); inp.style.cssText='width:100%; box-sizing:border-box; font-size:22px; letter-spacing:.3em; text-align:center';
+    const er=el('p','err'); er.style.minHeight='1.2em'; w.append(inp,er);
+    let ocupado=false;
+    const verificar=async()=>{
+      if(ocupado) return; const code=inp.value.trim();
+      if(!/^\d{6}$/.test(code)){ er.textContent='Son 6 números.'; return; }
+      ocupado=true; er.textContent='';
+      try{ await res.resolveSignIn(AU.TotpMultiFactorGenerator.assertionForSignIn(hint.uid,code)); closeModal(); ok(); }
+      catch(x){ er.textContent=dpError(x); inp.value=''; inp.focus(); }
+      ocupado=false;
+    };
+    inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); verificar(); } });
+    modal('Verificación en dos pasos',w,[{label:'Cancelar',onClick:()=>{ no(Object.assign(new Error('cancelado'),{code:'dp/cancelado'})); }},{label:'Verificar',cls:'primary',onClick:()=>{ verificar(); return false; }}]);
+    setTimeout(()=>inp.focus(),80);
+  });
+}
+async function dpActivar(onListo){
+  const user=auth&&auth.currentUser; if(!user){ toast('Entra primero con tu cuenta'); return; }
+  let secret;
+  try{ secret=await AU.TotpMultiFactorGenerator.generateSecret(await AU.multiFactor(user).getSession()); }
+  catch(e){ toast(dpError(e)); return; }
+  const url=secret.generateQrCodeUrl(user.email||'cuenta','Libro de Finanzas');
+  const w=el('div');
+  const ol=el('ol'); ol.style.cssText='margin:0 0 10px; padding-left:20px';
+  ['Instala una app autenticadora en tu teléfono (Google Authenticator, Microsoft Authenticator, Authy…).',
+   'En la app elige «Agregar cuenta» → «Ingresar clave de configuración» y escribe esta clave (o toca el botón de abajo):',
+  ].forEach(t=>{ const li=el('li'); li.textContent=t; ol.append(li); });
+  const k=el('code'); k.textContent=secret.secretKey; k.style.cssText='display:block; word-break:break-all; font-size:16px; padding:8px; margin:6px 0; background:rgba(127,127,127,.15); border-radius:8px; user-select:all';
+  const b1=el('a','btn'); b1.href=url; b1.textContent='Abrir en mi app autenticadora'; b1.style.cssText='display:inline-block; margin-right:8px; text-decoration:none';
+  const b2=el('button','btn'); b2.type='button'; b2.textContent='Copiar clave'; b2.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(secret.secretKey); toast('Clave copiada'); }catch(e){ toast('Copia la clave a mano'); } });
+  const li3=el('p'); li3.textContent='Luego escribe aquí el código de 6 números que te muestra la app:'; li3.style.margin='12px 0 6px';
+  const inp=el('input','txt'); inp.type='text'; inp.inputMode='numeric'; inp.maxLength=6; inp.autocomplete='one-time-code'; inp.setAttribute('aria-label','Código de 6 números'); inp.style.cssText='width:100%; box-sizing:border-box; font-size:22px; letter-spacing:.3em; text-align:center';
+  const er=el('p','err'); er.style.minHeight='1.2em';
+  w.append(ol,k,b1,b2,li3,inp,er);
+  let ocupado=false;
+  const confirmar=async()=>{
+    if(ocupado) return; const code=inp.value.trim();
+    if(!/^\d{6}$/.test(code)){ er.textContent='Son 6 números.'; return; }
+    ocupado=true; er.textContent='';
+    try{ await AU.multiFactor(user).enroll(AU.TotpMultiFactorGenerator.assertionForEnrollment(secret,code),'Mi teléfono'); closeModal(); toast('Verificación en dos pasos activada'); if(onListo) onListo(); }
+    catch(x){ er.textContent=dpError(x); inp.value=''; }
+    ocupado=false;
+  };
+  inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); confirmar(); } });
+  modal('Activar verificación en dos pasos',w,[{label:'Cancelar'},{label:'Activar',cls:'primary',onClick:()=>{ confirmar(); return false; }}]);
+}
+async function dpDesactivar(onListo){
+  const user=auth&&auth.currentUser, f=dpFactores()[0]; if(!user||!f) return;
+  try{ await AU.multiFactor(user).unenroll(f); toast('Verificación en dos pasos desactivada'); if(onListo) onListo(); }
+  catch(e){ toast(dpError(e)); }
+}
+function dpTarjeta(){
+  const s=el('section','card'); s.style.marginTop='16px';
+  const h=el('header'); const t=el('h2'); t.textContent='Verificación en dos pasos'; h.append(t); s.append(h);
+  const p=el('p','small'); p.style.margin='6px 4px'; p.textContent='Protege tu cuenta con un código de 6 números de una app autenticadora, además de tu clave. Es opcional.'; s.append(p);
+  const est=el('p'); est.style.cssText='margin:6px 4px; font-weight:700'; s.append(est);
+  const bt=el('button','btn'); bt.type='button'; s.append(bt);
+  const pinta=()=>{
+    const on=dpFactores().length>0;
+    est.textContent=on?'✓ Activada en esta cuenta':'Desactivada';
+    bt.textContent=on?'Desactivar':'Activar'; bt.className='btn'+(on?' danger':' primary');
+  };
+  bt.addEventListener('click',()=>{ if(dpFactores().length) dpDesactivar(pinta); else dpActivar(pinta); });
+  pinta(); return s;
+}

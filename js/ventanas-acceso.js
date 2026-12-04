@@ -2,8 +2,14 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.20.0';
+const APP_VERSION='2.21.0';
 const NOVEDADES=[
+ {v:'2.21.0', fecha:'3 dic 2026', items:[
+  'Gastos compartidos: los días 14-15 y los dos últimos del mes aparece un recuadro «Hoy toca mandar el resumen» con el botón «Crear resumen» para cada persona que debe algo; la ficha en Asistentes también lo avisa',
+  'Gastos compartidos: al tocar «Ya pagó» puedes anotarlo de una vez como ingreso en tu libro (un solo paso en vez de dos)',
+  'App de Android: recordatorio en el teléfono el día 15 y el último día del mes a las 9:00 (se activa en Gastos compartidos; hace falta instalar el APK 2.21.0)',
+  'Más → Opciones → Verificación en dos pasos (opcional): protege tu cuenta con un código de 6 números de una app autenticadora. Hay que activarla una vez en Firebase'
+ ]},
  {v:'2.20.0', fecha:'3 dic 2026', items:[
   'Gastos compartidos: casilla «Cada persona pone un monto distinto». Escribe cuánto le toca a cada una (lo que falte para el total lo pone quien pagó) y funciona también en los gastos que se repiten cada mes',
   'Tirar para actualizar: en la app de Android (y en la app instalada) desliza el dedo hacia abajo desde arriba de la pantalla para recargar. No hace falta cerrarla y abrirla',
@@ -318,6 +324,7 @@ function loginError(e){
   if(c==='auth/weak-password') return 'La clave tiene que tener al menos 6 caracteres.';
   if(c==='auth/too-many-requests') return 'Demasiados intentos. Espera unos minutos y prueba de nuevo.';
   if(c==='auth/network-request-failed') return 'Sin conexión a internet. Para ingresar la primera vez en este teléfono necesitas conexión; después podrás usar la app sin internet.';
+  if(c==='auth/multi-factor-auth-required') return 'Tu cuenta tiene la verificación en dos pasos activada: para esto, desactívala primero en Más → Opciones y vuelve a activarla después.';
   if(c==='auth/unauthorized-domain') return 'Este dominio no está autorizado en Firebase (ver LEEME).';
   return 'No se pudo ingresar ('+(c||'error')+').';
 }
@@ -379,7 +386,11 @@ $('#loginForm').addEventListener('submit',async ev=>{
     $('#lPass').value='';
   }
   catch(e){
-    if(authMode==='login' && /invalid-credential|wrong-password/.test((e&&e.code)||'')){ lockFallo(); $('#lPass').value=''; }
+    if(authMode==='login' && (e&&e.code)==='auth/multi-factor-auth-required'){
+      try{ await dpDesafio(e); lockLimpiar(); $('#lPass').value=''; }
+      catch(x){ if(!x||x.code!=='dp/cancelado') $('#lErr').textContent=loginError(x); }
+    }
+    else if(authMode==='login' && /invalid-credential|wrong-password/.test((e&&e.code)||'')){ lockFallo(); $('#lPass').value=''; }
     else $('#lErr').textContent=loginError(e);
   }
   finally{ btn.disabled=false; lockPintar(); }
