@@ -154,8 +154,8 @@ function animarVista(id){
 try{ localStorage.removeItem('lfh.idioma'); }catch(e){}   /* el inglés se quitó: se limpia lo que haya quedado guardado */
 /* ---------- Apariencia: tema (automático, claro, oscuro) y color. Se guarda solo en este teléfono ---------- */
 const TEMAS=[['auto','Automático'],['claro','Claro'],['oscuro','Oscuro']];
-const ACENTOS=[['clasico','Azul marino','#1b3f7a'],['celeste','Celeste','#1fa3e0'],['rojo','Rojo','#c4262e'],['amarillo','Amarillo','#f2c200'],['rosado','Rosado','#e0508a'],['violeta','Morado','#5b3fb0'],['verde','Verde','#1e6b45'],['turquesa','Turquesa','#0aa699'],['bordo','Bordo','#6d1428'],['lila','Lila','#a98af0'],['negro','Negro','#2a2a2e'],['dorado','Dorado','#d4a52e']];
-const ACENTO_VIEJO={azul:'clasico',naranja:'dorado'};   /* colores que ya no están en la lista: pasan al más parecido */
+const ACENTOS=[['clasico','De fábrica','#1b3f7a'],['azul','Azul marino','#14327a'],['celeste','Celeste','#1fa3e0'],['rojo','Rojo','#c4262e'],['amarillo','Amarillo','#f2c200'],['rosado','Rosado','#e0508a'],['violeta','Morado','#5b3fb0'],['verde','Verde','#1e6b45'],['turquesa','Turquesa','#0aa699'],['bordo','Bordo','#6d1428'],['lila','Lila','#a98af0'],['negro','Negro','#2a2a2e'],['dorado','Dorado','#d4a52e']];
+const ACENTO_VIEJO={naranja:'dorado'};   /* colores que ya no están en la lista: pasan al más parecido */
 function aparienciaLeer(){ let t='auto',a='clasico'; try{ t=localStorage.getItem('lfh.tema')||'auto'; a=localStorage.getItem('lfh.acento')||'clasico'; }catch(e){} a=ACENTO_VIEJO[a]||a; return {t:TEMAS.some(x=>x[0]===t)?t:'auto',a:ACENTOS.some(x=>x[0]===a)?a:'clasico'}; }
 function aparienciaAplicar(t,a){
   const r=document.documentElement;
@@ -190,7 +190,7 @@ function buildApariencia(){
   const fila=el('div'); fila.style.cssText='display:flex; gap:10px; flex-wrap:wrap'; fila.setAttribute('role','group'); fila.setAttribute('aria-label','Color de la app');
   ACENTOS.forEach(([k,n,col])=>{
     const b=el('button','btn swatch'); b.type='button'; b.setAttribute('aria-pressed',String(k===acento)); b.setAttribute('aria-label','Color '+n);
-    const d=el('span','swDot'); d.style.background=col; d.style.background='linear-gradient(180deg,color-mix(in srgb,'+col+' 45%,#fff) 0%,'+col+' 50%,color-mix(in srgb,'+col+' 75%,#000) 52%,'+col+' 100%)'; d.setAttribute('aria-hidden','true'); const tx=el('span'); tx.textContent=n; b.append(d,tx);
+    const d=el('span','swDot'); d.style.background=col; d.style.background='linear-gradient(180deg,color-mix(in srgb,'+col+' 45%,#fff) 0%,'+col+' 50%,color-mix(in srgb,'+col+' 75%,#000) 52%,'+col+' 100%)'; if(k==='clasico') d.style.background='linear-gradient(135deg,#1b3f7a 0 50%,#f28c28 50% 100%)';   /* de fábrica: azul y naranja, los colores con que nació la app */ d.setAttribute('aria-hidden','true'); const tx=el('span'); tx.textContent=n; b.append(d,tx);
     b.addEventListener('click',()=>{ acento=k; aparienciaGuardar(tema,acento); fila.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); });
     fila.append(b);
   });

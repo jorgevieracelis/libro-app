@@ -2,8 +2,12 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.23.0';
+const APP_VERSION='2.23.1';
 const NOVEDADES=[
+ {v:'2.23.1', fecha:'4 dic 2026', items:[
+  'Apariencia: el color original de la app ahora se llama «De fábrica» (azul, con naranja en tema oscuro) y «Azul marino» es un color aparte, un azul marino puro en tema claro y oscuro. Quien tenía Azul vuelve a tener Azul marino',
+  'Los iconos de la barra de abajo (Resumen, Libro, Compras, Calendario y Más) son un poco más grandes'
+ ]},
  {v:'2.23.0', fecha:'4 dic 2026', items:[
   'Colores nuevos en Apariencia: ahora son 12 — Azul marino, Celeste, Rojo, Amarillo, Rosado, Morado, Verde, Turquesa, Bordo, Lila, Negro y Dorado (acabado metalizado o muy vivo). Quien tenía Azul pasa a Azul marino y quien tenía Naranja pasa a Dorado',
   'Iconos de navegación en tema claro: el relleno ahora es negro casi puro (antes blanco, que no se veía) y el contorno y la luz tienen el color vivo del tema elegido; en tema oscuro el relleno sigue blanco'

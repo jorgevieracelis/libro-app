@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Libro Finanzas">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>try{var _t=localStorage.getItem('lfh.tema'),_a=localStorage.getItem('lfh.acento');if(_t==='claro')document.documentElement.setAttribute('data-theme','light');else if(_t==='oscuro')document.documentElement.setAttribute('data-theme','dark');_a=({azul:'clasico',naranja:'dorado'})[_a]||_a;if(_a&&_a!=='clasico')document.documentElement.setAttribute('data-acento',_a);}catch(e){}</script>
+<script>try{var _t=localStorage.getItem('lfh.tema'),_a=localStorage.getItem('lfh.acento');if(_t==='claro')document.documentElement.setAttribute('data-theme','light');else if(_t==='oscuro')document.documentElement.setAttribute('data-theme','dark');_a=({naranja:'dorado'})[_a]||_a;if(_a&&_a!=='clasico')document.documentElement.setAttribute('data-acento',_a);}catch(e){}</script>
 <style>
 :root{
   --bg:#f4f6fa; --card:#ffffff; --ink:#111827; --muted:#5d6679; --line:#e4e8f0;
@@ -957,6 +957,7 @@ body.modalOpen #fabRapido{display:none}
 :root[data-acento="amarillo"]{--navViv:#e0a800}
 :root[data-acento="rosado"]{--navViv:#e0307a}
 :root[data-acento="violeta"]{--navViv:#6d3fe0}
+:root[data-acento="azul"]{--navViv:#2a6cde}
 :root[data-acento="verde"]{--navViv:#12a150}
 :root[data-acento="turquesa"]{--navViv:#00a99d}
 :root[data-acento="bordo"]{--navViv:#b0123a}
@@ -970,6 +971,11 @@ body.modalOpen #fabRapido{display:none}
 #bottomNav .bub,.sbIt .bub{position:relative; isolation:isolate; width:52px; height:34px; border-radius:0; background:none; border:0; box-shadow:none}
 .sbIt .bub,:root.sb-min .sbIt .bub{width:46px; height:34px}
 #bottomNav .bub .ico,.sbIt .bub .ico{color:var(--muted)!important; stroke-width:2}
+/* Iconos de la barra de abajo un poco más grandes */
+:root{--nav-h:74px}
+#bottomNav .bub{height:38px}
+#bottomNav .bub .ico{width:27px; height:27px}
+#bottomNav .bub::after{width:36px; height:36px; margin:-18px 0 0 -18px}
 .ico-fill{fill:var(--navFill); stroke:none; fill-opacity:0}
 #bottomNav .ico-line,.sbIt .ico-line{stroke-dasharray:1; stroke-dashoffset:0}
 #bottomNav .bub::before,.sbIt .bub::before{content:""; position:absolute; z-index:-1; opacity:0; transform:scale(.6); pointer-events:none; transition:opacity .25s, transform .35s cubic-bezier(.2,.9,.3,1.2)}
