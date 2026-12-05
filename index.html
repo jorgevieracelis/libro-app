@@ -258,8 +258,6 @@ body.auth .loginbox .err{text-align:center}
   .sbIt .sbC{display:none}
   .sbLock{font-size:12px; margin-left:auto}
   .sbIt[aria-current="page"]{background:var(--soft); color:var(--brand)}
-  .sbIt[aria-current="page"] .bub{background:linear-gradient(180deg,color-mix(in srgb,var(--ring) 55%,#fff) 0%,color-mix(in srgb,var(--ring) 80%,#fff) 24%,var(--ring) 50%,color-mix(in srgb,var(--ring) 85%,#000) 52%,color-mix(in srgb,var(--ring) 92%,#fff) 100%); border-color:color-mix(in srgb,var(--ring) 60%,#000)}
-  .sbIt[aria-current="page"] .bub .ico{color:#1a1205!important}
   .sbSub{display:none; margin:0 0 2px 52px; gap:1px}
   .sbSub.abierto{display:grid}
   .sbSub button{border:0; background:transparent; text-align:left; padding:5px 10px; border-radius:8px; font:inherit; font-size:13px; color:var(--muted); font-weight:500; cursor:pointer}
@@ -278,7 +276,6 @@ body.auth .loginbox .err{text-align:center}
   :root.sb-min .sbIt[aria-current="page"] .sbC{color:var(--brand)}
   :root.sb-min .sbLock{position:absolute; top:1px; right:12px; margin:0; font-size:10px}
   :root.sb-min .sbToggle{justify-content:center}
-  :root.sb-min .sbIt .bub{width:28px; height:28px}
 }
 /* ---------- ASISTENTES: 10 herramientas en una página ---------- */
 .kitGrid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:6px}
@@ -765,12 +762,9 @@ body.modalOpen #fabRapido{display:none}
 .bub .ico{width:22px; height:22px; color:#fff!important; stroke-width:2}
 #bottomNav .bub{width:34px; height:34px; border-radius:11px}
 #bottomNav .bub .ico{width:20px; height:20px}
-#bottomNav button[aria-current="page"] .bub{background:linear-gradient(180deg,color-mix(in srgb,var(--ring) 55%,#fff) 0%,color-mix(in srgb,var(--ring) 80%,#fff) 24%,var(--ring) 50%,color-mix(in srgb,var(--ring) 85%,#000) 52%,color-mix(in srgb,var(--ring) 92%,#fff) 100%); border-color:color-mix(in srgb,var(--ring) 60%,#000)}
-#bottomNav button[aria-current="page"] .bub .ico{color:#1a1205!important}
 /* ---------- Toques: efecto del color del tema, con la forma de cada botón ---------- */
 .tab:active{background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .calDay:active,.calSemRow:active,.calMini:active,.masItem:active,.notaProx:active{background:color-mix(in srgb,var(--accent) 16%,var(--card))}
-#bottomNav button:active .bub{filter:brightness(1.15); box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 5px var(--glow)}
 .swatch{display:inline-flex; align-items:center; gap:8px; min-height:44px}
 .swatch .swDot{width:18px; height:18px; border-radius:50%; border:2px solid var(--line); flex:none}
 .swatch[aria-pressed="true"]{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent)}
@@ -840,7 +834,6 @@ body.modalOpen #fabRapido{display:none}
   #bottomNav button[aria-current="page"]{color:var(--accent)}
   :root[data-theme="dark"] #bottomNav button[aria-current="page"]{color:var(--brand)}
   @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #bottomNav button[aria-current="page"]{color:var(--brand)}}
-  #bottomNav button[aria-current="page"]::before{content:""; position:absolute; top:-7px; width:26px; height:3px; border-radius:0 0 4px 4px; background:var(--ring)}
   /* encabezado compacto */
   .flagbar{height:4px}
   .top{padding:8px 12px 0}
@@ -933,6 +926,33 @@ body.modalOpen #fabRapido{display:none}
   .heroMain .big{font-size:clamp(20px,5.6vw,28px); white-space:nowrap; max-width:100%; overflow:hidden}
   /* tablas anchas: se deslizan de lado y se ve una sombra en el borde que lo avisa */
   .tbl-wrap{background:linear-gradient(to right,var(--card) 30%,transparent),linear-gradient(to right,transparent,var(--card) 70%) 100% 0,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.35),transparent),radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.35),transparent) 100% 0; background-repeat:no-repeat; background-size:36px 100%,36px 100%,14px 100%,14px 100%; background-attachment:local,local,scroll,scroll}
+}
+/* ---------- Efecto de selección en los iconos de navegación (barra de abajo y barra lateral) ----------
+   Sin seleccionar: solo contorno gris. Seleccionado: el contorno se dibuja en color de acento, el interior se rellena de blanco,
+   el icono salta, suelta un aro de luz y queda una luz de acento detrás (halo en el teléfono, pastilla en escritorio). */
+#bottomNav .bub,.sbIt .bub{position:relative; isolation:isolate; width:52px; height:34px; border-radius:0; background:none; border:0; box-shadow:none}
+.sbIt .bub,:root.sb-min .sbIt .bub{width:46px; height:34px}
+#bottomNav .bub .ico,.sbIt .bub .ico{color:var(--muted)!important; stroke-width:2}
+.ico-fill{fill:#fff; stroke:none; fill-opacity:0}
+#bottomNav .ico-line,.sbIt .ico-line{stroke-dasharray:1; stroke-dashoffset:0}
+#bottomNav .bub::before,.sbIt .bub::before{content:""; position:absolute; z-index:-1; opacity:0; transform:scale(.6); pointer-events:none; transition:opacity .25s, transform .35s cubic-bezier(.2,.9,.3,1.2)}
+#bottomNav .bub::before{inset:-6px -2px; border-radius:50%; background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 55%,transparent),color-mix(in srgb,var(--accent) 18%,transparent) 60%,transparent); filter:blur(5px)}
+.sbIt .bub::before{inset:1px 0; border-radius:16px; background:color-mix(in srgb,var(--accent) 20%,transparent)}
+#bottomNav .bub::after,.sbIt .bub::after{content:""; position:absolute; left:50%; top:50%; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%; border:2px solid var(--accent); opacity:0; transform:scale(.5); pointer-events:none}
+#bottomNav button[aria-current="page"] .bub::before,.sbIt[aria-current="page"] .bub::before{opacity:1; transform:scale(1)}
+#bottomNav button[aria-current="page"] .bub .ico,.sbIt[aria-current="page"] .bub .ico{color:var(--accent)!important; animation:navSalto .5s cubic-bezier(.3,1.6,.5,1)}
+#bottomNav button[aria-current="page"] .ico-fill,.sbIt[aria-current="page"] .ico-fill{fill-opacity:1; transition:fill-opacity .3s .15s}
+#bottomNav button[aria-current="page"] .ico-line,.sbIt[aria-current="page"] .ico-line{animation:navDibuja .55s ease-out}
+#bottomNav button[aria-current="page"] .bub::after,.sbIt[aria-current="page"] .bub::after{animation:navAro .6s ease-out}
+.sbIt[aria-current="page"]{background:transparent}
+#bottomNav button{overflow:visible}
+#bottomNav button:active .bub{transform:scale(.92)}
+@keyframes navDibuja{from{stroke-dashoffset:1} to{stroke-dashoffset:0}}
+@keyframes navSalto{0%{transform:translateY(0) scale(1)} 40%{transform:translateY(-5px) scale(1.12)} 100%{transform:translateY(0) scale(1)}}
+@keyframes navAro{0%{opacity:.85; transform:scale(.5)} 100%{opacity:0; transform:scale(1.9)}}
+@media (prefers-reduced-motion:reduce){
+  #bottomNav .bub .ico,.sbIt .bub .ico,#bottomNav .ico-line,.sbIt .ico-line,#bottomNav .bub::after,.sbIt .bub::after{animation:none!important}
+  #bottomNav .bub::before,.sbIt .bub::before,.ico-fill{transition:none!important}
 }
 </style>
 </head>

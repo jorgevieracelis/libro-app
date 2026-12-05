@@ -47,7 +47,21 @@ const ICONOS={
   guia:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M9 13h6M9 17h6"/>',
   idea:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'
 };
-const icono=(k,cls)=>'<svg class="ico'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(ICONOS[k]||'')+'</svg>';
+/* Un solo componente para todos los iconos: dibuja el mismo trazo en dos capas dentro del mismo <svg>.
+   ico-line = el contorno (pathLength=1, para poder «dibujarlo» al seleccionar); ico-fill = el relleno blanco (solo formas cerradas).
+   Las líneas abiertas (p. ej. «Año») no llevan relleno. El estilo y la animación están en index.html («Efecto de selección»). */
+const ICO_RELLENO_ABIERTO={inicio:[0,1],compras:[2]};   /* trazos abiertos que sí se ven bien rellenos: techo y paredes de la casa, el carrito */
+const icono=(k,cls)=>{
+  const src=ICONOS[k]||''; let fill='', line='', i=0;
+  src.replace(/<(path|circle|rect|ellipse)\b([^>]*?)\/>/g,(m,tag,at)=>{
+    const d=(at.match(/\bd="([^"]*)"/)||[])[1]||'';
+    const cerrada=tag!=='path'||/[zZ]\s*$/.test(d)||(ICO_RELLENO_ABIERTO[k]||[]).includes(i);
+    if(cerrada&&!/\bfill=/.test(at)) fill+='<'+tag+at+'/>';
+    line+='<'+tag+' pathLength="1"'+at+'/>'; i++; return m;
+  });
+  if(!line) return '<svg class="ico'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+src+'</svg>';
+  return '<svg class="ico'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><g class="ico-fill">'+fill+'</g><g class="ico-line">'+line+'</g></svg>';
+};
 
 function grupoDe(k){
   if(k==='resumen') return 'inicio';

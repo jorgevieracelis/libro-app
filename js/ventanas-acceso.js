@@ -2,8 +2,11 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.21.2';
+const APP_VERSION='2.22.0';
 const NOVEDADES=[
+ {v:'2.22.0', fecha:'4 dic 2026', items:[
+  'Iconos de navegación nuevos: sin seleccionar son solo contorno gris; al elegir uno se dibuja en color de acento, se rellena de blanco, salta, suelta un aro de luz y queda una luz detrás (halo en el teléfono, pastilla suave en el escritorio). Respeta «reducir movimiento» del teléfono'
+ ]},
  {v:'2.21.2', fecha:'4 dic 2026', items:[
   'Letra grande del teléfono: si en Ajustes pones el tamaño de letra más grande, la app ahora se adapta: la barra de abajo, el aro de «gastado» y el balance del Resumen ya no se cortan, y las tablas anchas se deslizan de lado con una sombra que lo avisa'
  ]},
