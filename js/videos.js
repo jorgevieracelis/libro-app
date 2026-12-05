@@ -1,5 +1,5 @@
 'use strict';
-/* Videos de ayuda: 13 videos cortos con voz y subtítulos (carpeta videos/ del sitio). Se ven con el reproductor del teléfono;
+/* Videos de ayuda: 25 videos cortos con voz y subtítulos (carpeta videos/ del sitio). Se ven con el reproductor del teléfono;
    hace falta internet para verlos (no se guardan en el teléfono). Más → Videos de ayuda. */
 const VIDEOS=[
  {id:'por-que-libro-de-finanzas',t:'Lo mejor de la app (minuto y medio)',d:'Un vistazo a lo que hace distinta a Libro de Finanzas.'},
@@ -14,7 +14,25 @@ const VIDEOS=[
  {id:'asistentes',t:'9. Asistentes',d:'Fondo de emergencia, simulador, gastos compartidos, suscripciones, reporte, alertas y largo plazo.'},
  {id:'orden-y-busqueda',t:'10. Orden en tu app',d:'Cuadros desplegables o fijos, y búsqueda de productos en Compras.'},
  {id:'compras-del-super',t:'11. Compras del súper',d:'Tu lista, cadenas, Mi lista y cuánto subió o bajó cada precio.'},
- {id:'primeros-pasos',t:'12. Primeros pasos',d:'Bienvenida, compartir el hogar con tu pareja y qué hacer en un teléfono nuevo.'}
+ {id:'primeros-pasos',t:'12. Primeros pasos',d:'Bienvenida, compartir el hogar con tu pareja y qué hacer en un teléfono nuevo.'},
+ {b:1,id:'h1-buscador',t:'H1. Buscador en todos tus meses',d:'Encuentra en segundos cuánto pagaste de algo, en cualquier mes.'},
+ {b:1,id:'h2-dolares',t:'H2. Ahorro en dólares',d:'Cuánto valen tus dólares hoy y cuánto te falta para tu meta.'},
+ {b:1,id:'h3-calculadoras',t:'H3. Las tres calculadoras',d:'Común con conversor, dividir un gasto en pareja y préstamo o cuotas.'},
+ {b:1,id:'h4-comercios-importar',t:'H4. Comercios recordados e importar gastos',d:'Que la app recuerde tus comercios y cargar tu planilla de Excel o CSV.'},
+ {b:1,id:'h5-ticket-camara',t:'H5. Cargar un ticket (cámara o archivo)',d:'Tomar foto al ticket, o elegir una foto o factura PDF guardada.'},
+ {b:2,id:'a1-fondo-emergencia',t:'A1. Fondo de emergencia',d:'Cuántos meses de gastos cubres y cuánto te falta para tu meta.'},
+ {b:2,id:'a2-simulador',t:'A2. Simulador: ¿y si gasto menos?',d:'Prueba un recorte y mira cuánto te sobra al mes y al año.'},
+ {b:2,id:'a3-gastos-compartidos',t:'A3. Gastos compartidos',d:'Quién pagó, entre quiénes se reparte y quién le debe a quién.'},
+ {b:2,id:'a4-suscripciones',t:'A4. Suscripciones',d:'Todos los cobros que se repiten, por mes y por año.'},
+ {b:2,id:'a5-reporte-mes',t:'A5. Reporte del mes',d:'Tu mes en una página: PDF, imagen o texto para compartir.'},
+ {b:2,id:'a6-alertas-gasto',t:'A6. Alertas de gasto',d:'Aviso cuando una categoría se sale de tu promedio.'},
+ {b:2,id:'a7-largo-plazo',t:'A7. Largo plazo',d:'Qué pasaría si ahorras cada mes durante 10, 20 o 30 años.'}
+];
+/* Bloques de la lista: 0 = la app completa (los 13 primeros), 1 = Herramientas, 2 = Asistentes */
+const BLOQUES=[
+ {t:'La app paso a paso',d:'13 videos para conocer todo lo que hace la app.'},
+ {t:'Herramientas',d:'5 videos: una herramienta por video.'},
+ {t:'Asistentes',d:'7 videos: un asistente por video.'}
 ];
 const videoUrl=(id,ext)=>new URL('videos/'+id+'.'+ext,document.baseURI).href;
 function verVideo(i){
@@ -35,8 +53,16 @@ function verVideo(i){
 }
 function abrirVideos(){
   const body=el('div'); body.className='masList';
-  const intro=el('p','hint'); intro.textContent='Aprende a usar la app en 13 videos cortos, con voz y subtítulos (cada uno pesa unos 2 MB).'; body.append(intro);
+  const intro=el('p','hint'); intro.textContent='Aprende a usar la app en 25 videos cortos, con voz y subtítulos, en tres bloques: la app paso a paso, Herramientas y Asistentes (cada uno pesa unos 2 MB).'; body.append(intro);
+  let bq=-1;
   VIDEOS.forEach((v,i)=>{
+    const nb=v.b||0;
+    if(nb!==bq){
+      bq=nb;
+      const h=el('h3'); h.textContent=BLOQUES[nb].t; h.style.cssText='margin:'+(i?'18px':'6px')+' 0 2px; font-size:16px';
+      const hp=el('p','hint'); hp.textContent=BLOQUES[nb].d; hp.style.margin='0 0 6px';
+      body.append(h,hp);
+    }
     const b=el('button','btn masItem'); b.type='button';
     b.innerHTML='<img alt="" width="56" height="56" loading="lazy" style="border-radius:12px; object-fit:cover; flex:none; background:var(--chip)" src="'+videoUrl(v.id,'jpg')+'"><span><b></b><small></small></span>';
     b.querySelector('b').textContent=v.t; b.querySelector('small').textContent=v.d; b.querySelector('span').setAttribute('data-i18n-skip','');
@@ -49,7 +75,7 @@ function abrirVideos(){
 function buildVideosCard(){
   const c=el('section','card'); c.id='videosCard'; c.style.marginTop='16px';
   const h=el('header'); const t=el('h2'); t.textContent='Videos de ayuda'; h.append(t); c.append(h);
-  const p=el('p','hint'); p.textContent='Aprende a usar la app en 13 videos cortos, con voz y subtítulos. Necesitas internet para verlos.'; c.append(p);
+  const p=el('p','hint'); p.textContent='Aprende a usar la app en 25 videos cortos, con voz y subtítulos. Necesitas internet para verlos.'; c.append(p);
   const tools=el('div','tools'); const b=el('button','btn primary'); b.type='button'; b.textContent='▶ Ver los videos'; b.addEventListener('click',abrirVideos); tools.append(b); c.append(tools);
   return c;
 }

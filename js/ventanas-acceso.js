@@ -2,8 +2,12 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.24.0';
+const APP_VERSION='2.25.0';
 const NOVEDADES=[
+ {v:'2.25.0', fecha:'5 dic 2026', items:[
+  'Videos de ayuda: 12 videos nuevos, uno por función. Bloque Herramientas (buscador, ahorro en dólares, calculadoras, comercios e importar gastos, cargar un ticket) y bloque Asistentes (fondo de emergencia, simulador, gastos compartidos, suscripciones, reporte del mes, alertas y largo plazo)',
+  'La lista de videos ahora está separada en tres bloques: la app paso a paso, Herramientas y Asistentes'
+ ]},
  {v:'2.24.0', fecha:'5 dic 2026', items:[
   'Compras: ahora hay dos botones para cargar un ticket: «Tomar foto al ticket» (abre la cámara, ideal para tickets chicos) y «Ticket guardado (foto o PDF)» para una foto de la galería o una factura digital',
   'El lector de tickets acierta más con tickets largos y angostos: la foto se agranda por el ancho y se lee renglón por renglón. Todo sigue leyéndose dentro de tu teléfono'
