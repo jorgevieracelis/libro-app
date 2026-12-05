@@ -4,7 +4,15 @@
 async function boot(){
   setView('loading'); $('#loadingMsg').textContent='Cargando…'; splashFase(12,'Conectando…'); marca('boot');
   let cfg;
-  try{ cfg=(await import(new URL('firebase-config.js',document.baseURI).href)).firebaseConfig; }catch(e){ cfg=null; }
+  /* Si el archivo de configuración no se puede bajar (poca señal), se reintenta; NO se muestra «Falta configurar Firebase», que es solo para cuando de verdad no está configurado. */
+  let falloRed=false;
+  for(let n=0;n<3&&!cfg;n++){
+    try{ cfg=(await import(new URL('firebase-config.js',document.baseURI).href)).firebaseConfig; falloRed=false; }catch(e){ cfg=null; falloRed=true; if(n<2) await new Promise(r=>setTimeout(r,1500)); }
+  }
+  if(!cfg&&falloRed){
+    $('#loadingMsg').textContent='No se pudo cargar la app'; $('#loadingErr').textContent='Parece que no hay buena señal. Cuando vuelva la conexión se reintenta sola, o cierra y abre la app.';
+    window.addEventListener('online',()=>location.reload(),{once:true}); return;
+  }
   if(!cfg || !cfg.apiKey || /PEGAR/.test(cfg.apiKey+cfg.projectId)){ setView('setup'); return; }
   try{
     const acP=import(FB+'firebase-app-check.js').catch(()=>null);   /* se descarga en paralelo */
