@@ -115,7 +115,7 @@ async function leerTicketArchivo(file,avance){
   const esPDF=/pdf$/i.test(file.type||'')||/\.pdf$/i.test(file.name||'');
   if(esPDF) return leerPDFTexto(file,avance);
   if(avance) avance('Leyendo el ticket en tu teléfono… (la primera vez puede tardar un poco)');
-  return leerComprobante(file);
+  return leerComprobante(file,true);
 }
 
 /* Ventana de revisión: establecimiento, renglones editables, total contra el del ticket */

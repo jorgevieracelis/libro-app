@@ -2,8 +2,12 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.23.1';
+const APP_VERSION='2.24.0';
 const NOVEDADES=[
+ {v:'2.24.0', fecha:'5 dic 2026', items:[
+  'Compras: ahora hay dos botones para cargar un ticket: «Tomar foto al ticket» (abre la cámara, ideal para tickets chicos) y «Ticket guardado (foto o PDF)» para una foto de la galería o una factura digital',
+  'El lector de tickets acierta más con tickets largos y angostos: la foto se agranda por el ancho y se lee renglón por renglón. Todo sigue leyéndose dentro de tu teléfono'
+ ]},
  {v:'2.23.1', fecha:'4 dic 2026', items:[
   'Apariencia: el color original de la app ahora se llama «De fábrica» (azul, con naranja en tema oscuro) y «Azul marino» es un color aparte, un azul marino puro en tema claro y oscuro. Quien tenía Azul vuelve a tener Azul marino',
   'Los iconos de la barra de abajo (Resumen, Libro, Compras, Calendario y Más) son un poco más grandes'

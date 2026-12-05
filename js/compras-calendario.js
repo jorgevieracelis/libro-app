@@ -273,8 +273,11 @@ function renderCompras(q){
   const csvT=el('p','small'); csvT.style.cssText='margin:0 0 8px; font-weight:600'; csvT.textContent='Cargar una factura o ticket (foto, PDF o archivo CSV)';
   const fTk=el('input'); fTk.type='file'; fTk.accept='image/*,application/pdf,.pdf'; fTk.hidden=true;
   fTk.addEventListener('change',()=>{ const f=fTk.files&&fTk.files[0]; fTk.value=''; if(f) cargarTicket(q,f); });
-  const bTk=el('button','btn primary'); bTk.type='button'; bTk.textContent='📷 Foto o PDF del ticket'; bTk.addEventListener('click',()=>fTk.click());
-  const csvBar=el('div','tools'); csvBar.append(bTk,bCsv,bUp,bHelp,fCsv,fTk); csvBox.append(csvT,csvBar); c.append(csvBox);
+  const bTk=el('button','btn primary'); bTk.type='button'; bTk.textContent='📄 Ticket guardado (foto o PDF)'; bTk.addEventListener('click',()=>fTk.click());
+  const fCam=el('input'); fCam.type='file'; fCam.accept='image/*'; fCam.setAttribute('capture','environment'); fCam.hidden=true;
+  fCam.addEventListener('change',()=>{ const f=fCam.files&&fCam.files[0]; fCam.value=''; if(f) cargarTicket(q,f); });
+  const bCam=el('button','btn primary'); bCam.type='button'; bCam.textContent='📷 Tomar foto al ticket'; bCam.addEventListener('click',()=>fCam.click());
+  const csvBar=el('div','tools'); csvBar.append(bCam,bTk,bCsv,bUp,bHelp,fCsv,fTk,fCam); csvBox.append(csvT,csvBar); c.append(csvBox);
   v.append(c); updateComprasTotals(q,c);
 }
 function openPicker(q){

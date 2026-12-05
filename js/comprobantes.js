@@ -175,9 +175,10 @@ async function ocrIniciar(){
 }
 function ocrApagar(){ const w=ocrWorker; ocrWorker=null; ocrPromesa=null; if(w){ try{ w.terminate(); }catch(e){} } }
 /* Achica la foto (las del teléfono son enormes) y la pasa a fondo blanco: más rápido y más preciso */
-async function imagenParaOcr(file){
+async function imagenParaOcr(file,ticket){
   const bmp=await createImageBitmap(file);
-  const k=Math.min(1,1800/Math.max(bmp.width,bmp.height));
+  /* Ticket: son largos y angostos; se escala por el ANCHO (≈1600 px) para no perder letra, con tope de alto */
+  const k=ticket?Math.max(0.2,Math.min(2,1600/bmp.width,6000/bmp.height)):Math.min(1,1800/Math.max(bmp.width,bmp.height));
   const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(bmp.width*k)); c.height=Math.max(1,Math.round(bmp.height*k));
   const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(bmp,0,0,c.width,c.height);
   if(bmp.close) bmp.close();
@@ -199,10 +200,12 @@ function mejorarParaOcr(g,w,h){
   }
   g.putImageData(im,0,0);
 }
-async function leerComprobante(file){
+async function leerComprobante(file,ticket){
   try{
     const w=await ocrIniciar();
-    const c=await imagenParaOcr(file);
+    const c=await imagenParaOcr(file,ticket);
+    /* Ticket = un solo bloque de renglones, respetando los espacios entre nombre y precio */
+    try{ if(ticket) await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'}); }catch(e){}
     const r=await w.recognize(c);
     return (r&&r.data&&r.data.text)||'';
   } finally { ocrApagar(); }
