@@ -154,8 +154,9 @@ function animarVista(id){
 try{ localStorage.removeItem('lfh.idioma'); }catch(e){}   /* el inglés se quitó: se limpia lo que haya quedado guardado */
 /* ---------- Apariencia: tema (automático, claro, oscuro) y color. Se guarda solo en este teléfono ---------- */
 const TEMAS=[['auto','Automático'],['claro','Claro'],['oscuro','Oscuro']];
-const ACENTOS=[['clasico','Clásico','#1b3f7a'],['azul','Azul','#14327a'],['celeste','Celeste','#1fa3e0'],['verde','Verde','#1e6b45'],['violeta','Violeta','#5b3fb0'],['rojo','Rojo','#c4262e'],['rosado','Rosado','#e0508a'],['naranja','Naranja','#d9761a'],['amarillo','Amarillo','#f2c200'],['negro','Negro','#2a2a2e']];
-function aparienciaLeer(){ let t='auto',a='clasico'; try{ t=localStorage.getItem('lfh.tema')||'auto'; a=localStorage.getItem('lfh.acento')||'clasico'; }catch(e){} return {t:TEMAS.some(x=>x[0]===t)?t:'auto',a:ACENTOS.some(x=>x[0]===a)?a:'clasico'}; }
+const ACENTOS=[['clasico','Azul marino','#1b3f7a'],['celeste','Celeste','#1fa3e0'],['rojo','Rojo','#c4262e'],['amarillo','Amarillo','#f2c200'],['rosado','Rosado','#e0508a'],['violeta','Morado','#5b3fb0'],['verde','Verde','#1e6b45'],['turquesa','Turquesa','#0aa699'],['bordo','Bordo','#6d1428'],['lila','Lila','#a98af0'],['negro','Negro','#2a2a2e'],['dorado','Dorado','#d4a52e']];
+const ACENTO_VIEJO={azul:'clasico',naranja:'dorado'};   /* colores que ya no están en la lista: pasan al más parecido */
+function aparienciaLeer(){ let t='auto',a='clasico'; try{ t=localStorage.getItem('lfh.tema')||'auto'; a=localStorage.getItem('lfh.acento')||'clasico'; }catch(e){} a=ACENTO_VIEJO[a]||a; return {t:TEMAS.some(x=>x[0]===t)?t:'auto',a:ACENTOS.some(x=>x[0]===a)?a:'clasico'}; }
 function aparienciaAplicar(t,a){
   const r=document.documentElement;
   if(t==='claro') r.setAttribute('data-theme','light'); else if(t==='oscuro') r.setAttribute('data-theme','dark'); else r.removeAttribute('data-theme');

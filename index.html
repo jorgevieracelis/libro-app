@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Libro Finanzas">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>try{var _t=localStorage.getItem('lfh.tema'),_a=localStorage.getItem('lfh.acento');if(_t==='claro')document.documentElement.setAttribute('data-theme','light');else if(_t==='oscuro')document.documentElement.setAttribute('data-theme','dark');if(_a&&_a!=='clasico')document.documentElement.setAttribute('data-acento',_a);}catch(e){}</script>
+<script>try{var _t=localStorage.getItem('lfh.tema'),_a=localStorage.getItem('lfh.acento');if(_t==='claro')document.documentElement.setAttribute('data-theme','light');else if(_t==='oscuro')document.documentElement.setAttribute('data-theme','dark');_a=({azul:'clasico',naranja:'dorado'})[_a]||_a;if(_a&&_a!=='clasico')document.documentElement.setAttribute('data-acento',_a);}catch(e){}</script>
 <style>
 :root{
   --bg:#f4f6fa; --card:#ffffff; --ink:#111827; --muted:#5d6679; --line:#e4e8f0;
@@ -927,20 +927,57 @@ body.modalOpen #fabRapido{display:none}
   /* tablas anchas: se deslizan de lado y se ve una sombra en el borde que lo avisa */
   .tbl-wrap{background:linear-gradient(to right,var(--card) 30%,transparent),linear-gradient(to right,transparent,var(--card) 70%) 100% 0,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.35),transparent),radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.35),transparent) 100% 0; background-repeat:no-repeat; background-size:36px 100%,36px 100%,14px 100%,14px 100%; background-attachment:local,local,scroll,scroll}
 }
+:root[data-acento="turquesa"]{--chrome:linear-gradient(180deg,#8fe3dc 0%,#3cc4b8 22%,#0aa699 50%,#07847a 52%,#18b5a8 100%);--chromeBd:#055a53;--accent:#0a7f76;--brand:#04403b;--ring:#5eead4;--hero1:#0b8f84;--hero2:#054a44;--glow:rgba(10,166,153,.45)}
+:root[data-acento="turquesa"][data-theme="dark"]{--chrome:linear-gradient(180deg,#c2f7f0 0%,#8ff0e3 24%,#5eead4 50%,#45c9b7 52%,#78f0dc 100%);--chromeBd:#2f8f83;--accent:#6ff0dc;--brand:#b6f7ee;--ring:#5eead4;--hero1:#1f4d49;--hero2:#10292a;--glow:rgba(94,234,212,.45)}
+@media (prefers-color-scheme: dark){:root[data-acento="turquesa"]:not([data-theme="light"]){--chrome:linear-gradient(180deg,#c2f7f0 0%,#8ff0e3 24%,#5eead4 50%,#45c9b7 52%,#78f0dc 100%);--chromeBd:#2f8f83;--accent:#6ff0dc;--brand:#b6f7ee;--ring:#5eead4;--hero1:#1f4d49;--hero2:#10292a;--glow:rgba(94,234,212,.45)}}
+/* Colores nuevos de la lista: Bordo, Lila y Dorado (y Turquesa, arriba) (acabado metalizado, como los demás) */
+:root[data-acento="bordo"]{--chrome:linear-gradient(180deg,#c98a96 0%,#9a3347 22%,#6d1428 50%,#520f1e 52%,#7e2236 100%);--chromeBd:#3a0a14;--accent:#7a1530;--brand:#3d0a17;--ring:#e87a92;--hero1:#6d1428;--hero2:#35070f;--glow:rgba(109,20,40,.45)}
+:root[data-acento="bordo"][data-theme="dark"]{--chrome:linear-gradient(180deg,#e8909f 0%,#c43a58 24%,#a31d3d 50%,#7e1630 52%,#b02a48 100%);--chromeBd:#5e0f23;--accent:#e8607c;--brand:#f2a0b0;--ring:#c43a58;--hero1:#6a1a2e;--hero2:#330c16;--glow:rgba(196,40,72,.5)}
+@media (prefers-color-scheme: dark){:root[data-acento="bordo"]:not([data-theme="light"]){--chrome:linear-gradient(180deg,#e8909f 0%,#c43a58 24%,#a31d3d 50%,#7e1630 52%,#b02a48 100%);--chromeBd:#5e0f23;--accent:#e8607c;--brand:#f2a0b0;--ring:#c43a58;--hero1:#6a1a2e;--hero2:#330c16;--glow:rgba(196,40,72,.5)}}
+:root[data-acento="bordo"][data-theme="dark"] .btn.primary,:root[data-acento="bordo"][data-theme="dark"] #fabRapido{color:#fff}
+@media (prefers-color-scheme: dark){:root[data-acento="bordo"]:not([data-theme="light"]) .btn.primary,:root[data-acento="bordo"]:not([data-theme="light"]) #fabRapido{color:#fff}}
+:root[data-acento="lila"]{--chrome:linear-gradient(180deg,#ddd0fb 0%,#c4abf5 22%,#a98af0 50%,#8a6bd6 52%,#b497f3 100%);--chromeBd:#6a4fb0;--accent:#7a4fd6;--brand:#3f2a85;--ring:#c3a8ff;--hero1:#8a63e0;--hero2:#46288f;--glow:rgba(169,138,240,.45)}
+:root[data-acento="lila"][data-theme="dark"]{--chrome:linear-gradient(180deg,#efe8ff 0%,#ddd0ff 24%,#c9b5ff 50%,#ad98e6 52%,#d3c1ff 100%);--chromeBd:#7a66b3;--accent:#cdb9ff;--brand:#e5dcff;--ring:#c9b5ff;--hero1:#43396a;--hero2:#231e3d;--glow:rgba(201,181,255,.45)}
+@media (prefers-color-scheme: dark){:root[data-acento="lila"]:not([data-theme="light"]){--chrome:linear-gradient(180deg,#efe8ff 0%,#ddd0ff 24%,#c9b5ff 50%,#ad98e6 52%,#d3c1ff 100%);--chromeBd:#7a66b3;--accent:#cdb9ff;--brand:#e5dcff;--ring:#c9b5ff;--hero1:#43396a;--hero2:#231e3d;--glow:rgba(201,181,255,.45)}}
+:root[data-acento="lila"]:not([data-theme="dark"]) .btn.primary,:root[data-acento="lila"]:not([data-theme="dark"]) #fabRapido{color:#1d1040; text-shadow:none}
+@media (prefers-color-scheme: dark){:root[data-acento="lila"]:not([data-theme="light"]) .btn.primary,:root[data-acento="lila"]:not([data-theme="light"]) #fabRapido{color:#1d1040; text-shadow:none}}
+:root[data-acento="dorado"]{--chrome:linear-gradient(180deg,#f3dd9a 0%,#e0b94a 22%,#c99a1c 50%,#9c7410 52%,#d4a52e 100%);--chromeBd:#6e5008;--accent:#8a6410;--brand:#4a3406;--ring:#ffd45e;--hero1:#9c7410;--hero2:#4f3905;--glow:rgba(212,165,46,.5)}
+:root[data-acento="dorado"][data-theme="dark"]{--chrome:linear-gradient(180deg,#fbe9b0 0%,#f5d878 24%,#e9bd3a 50%,#c99f2a 52%,#f0cc58 100%);--chromeBd:#9a7a22;--accent:#f2cb5c;--brand:#fbe6a6;--ring:#e9bd3a;--hero1:#5a4a22;--hero2:#2f2711;--glow:rgba(233,189,58,.45)}
+@media (prefers-color-scheme: dark){:root[data-acento="dorado"]:not([data-theme="light"]){--chrome:linear-gradient(180deg,#fbe9b0 0%,#f5d878 24%,#e9bd3a 50%,#c99f2a 52%,#f0cc58 100%);--chromeBd:#9a7a22;--accent:#f2cb5c;--brand:#fbe6a6;--ring:#e9bd3a;--hero1:#5a4a22;--hero2:#2f2711;--glow:rgba(233,189,58,.45)}}
+:root[data-acento="dorado"]:not([data-theme="dark"]) .btn.primary,:root[data-acento="dorado"]:not([data-theme="dark"]) #fabRapido{color:#2b1c00; text-shadow:none}
+@media (prefers-color-scheme: dark){:root[data-acento="dorado"]:not([data-theme="light"]) .btn.primary,:root[data-acento="dorado"]:not([data-theme="light"]) #fabRapido{color:#2b1c00; text-shadow:none}}
 /* ---------- Efecto de selección en los iconos de navegación (barra de abajo y barra lateral) ----------
    Sin seleccionar: solo contorno gris. Seleccionado: el contorno se dibuja en color de acento, el interior se rellena de blanco,
    el icono salta, suelta un aro de luz y queda una luz de acento detrás (halo en el teléfono, pastilla en escritorio). */
+/* Colores del efecto: tema claro = relleno negro casi puro y contorno vivo del color elegido; tema oscuro = relleno blanco y contorno del acento */
+:root{--navFill:#111827; --navViv:var(--accent); --navLine:var(--navViv)}
+:root:not([data-acento]){--navViv:#2a6cde}
+:root[data-acento="celeste"]{--navViv:#0d8fd9}
+:root[data-acento="rojo"]{--navViv:#e0242e}
+:root[data-acento="amarillo"]{--navViv:#e0a800}
+:root[data-acento="rosado"]{--navViv:#e0307a}
+:root[data-acento="violeta"]{--navViv:#6d3fe0}
+:root[data-acento="verde"]{--navViv:#12a150}
+:root[data-acento="turquesa"]{--navViv:#00a99d}
+:root[data-acento="bordo"]{--navViv:#b0123a}
+:root[data-acento="lila"]{--navViv:#9b6cf0}
+:root[data-acento="negro"]{--navViv:#3f3f46}
+:root[data-acento="dorado"]{--navViv:#c8930a}
+:root[data-theme="dark"]{--navFill:#fff; --navViv:var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--navFill:#fff; --navViv:var(--accent)}}
+/* Negro: el contorno del icono es negro casi puro (la luz y el aro siguen el color del tema) */
+:root[data-acento="negro"]{--navLine:#111827}
 #bottomNav .bub,.sbIt .bub{position:relative; isolation:isolate; width:52px; height:34px; border-radius:0; background:none; border:0; box-shadow:none}
 .sbIt .bub,:root.sb-min .sbIt .bub{width:46px; height:34px}
 #bottomNav .bub .ico,.sbIt .bub .ico{color:var(--muted)!important; stroke-width:2}
-.ico-fill{fill:#fff; stroke:none; fill-opacity:0}
+.ico-fill{fill:var(--navFill); stroke:none; fill-opacity:0}
 #bottomNav .ico-line,.sbIt .ico-line{stroke-dasharray:1; stroke-dashoffset:0}
 #bottomNav .bub::before,.sbIt .bub::before{content:""; position:absolute; z-index:-1; opacity:0; transform:scale(.6); pointer-events:none; transition:opacity .25s, transform .35s cubic-bezier(.2,.9,.3,1.2)}
-#bottomNav .bub::before{inset:-6px -2px; border-radius:50%; background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 55%,transparent),color-mix(in srgb,var(--accent) 18%,transparent) 60%,transparent); filter:blur(5px)}
-.sbIt .bub::before{inset:1px 0; border-radius:16px; background:color-mix(in srgb,var(--accent) 20%,transparent)}
-#bottomNav .bub::after,.sbIt .bub::after{content:""; position:absolute; left:50%; top:50%; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%; border:2px solid var(--accent); opacity:0; transform:scale(.5); pointer-events:none}
+#bottomNav .bub::before{inset:-6px -2px; border-radius:50%; background:radial-gradient(closest-side,color-mix(in srgb,var(--navViv) 55%,transparent),color-mix(in srgb,var(--navViv) 18%,transparent) 60%,transparent); filter:blur(5px)}
+.sbIt .bub::before{inset:1px 0; border-radius:16px; background:color-mix(in srgb,var(--navViv) 20%,transparent)}
+#bottomNav .bub::after,.sbIt .bub::after{content:""; position:absolute; left:50%; top:50%; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%; border:2px solid var(--navViv); opacity:0; transform:scale(.5); pointer-events:none}
 #bottomNav button[aria-current="page"] .bub::before,.sbIt[aria-current="page"] .bub::before{opacity:1; transform:scale(1)}
-#bottomNav button[aria-current="page"] .bub .ico,.sbIt[aria-current="page"] .bub .ico{color:var(--accent)!important; animation:navSalto .5s cubic-bezier(.3,1.6,.5,1)}
+#bottomNav button[aria-current="page"] .bub .ico,.sbIt[aria-current="page"] .bub .ico{color:var(--navLine)!important; animation:navSalto .5s cubic-bezier(.3,1.6,.5,1)}
 #bottomNav button[aria-current="page"] .ico-fill,.sbIt[aria-current="page"] .ico-fill{fill-opacity:1; transition:fill-opacity .3s .15s}
 #bottomNav button[aria-current="page"] .ico-line,.sbIt[aria-current="page"] .ico-line{animation:navDibuja .55s ease-out}
 #bottomNav button[aria-current="page"] .bub::after,.sbIt[aria-current="page"] .bub::after{animation:navAro .6s ease-out}
