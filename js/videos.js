@@ -1,5 +1,5 @@
 'use strict';
-/* Videos de ayuda: 25 videos cortos con voz y subtítulos (carpeta videos/ del sitio). Se ven con el reproductor del teléfono;
+/* Videos de ayuda: 26 videos cortos con voz y subtítulos (carpeta videos/ del sitio). Se ven con el reproductor del teléfono;
    hace falta internet para verlos (no se guardan en el teléfono). Más → Videos de ayuda. */
 const VIDEOS=[
  {id:'por-que-libro-de-finanzas',t:'Lo mejor de la app (minuto y medio)',d:'Un vistazo a lo que hace distinta a Libro de Finanzas.'},
@@ -20,6 +20,7 @@ const VIDEOS=[
  {b:1,id:'h3-calculadoras',t:'H3. Las tres calculadoras',d:'Común con conversor, dividir un gasto en pareja y préstamo o cuotas.'},
  {b:1,id:'h4-comercios-importar',t:'H4. Comercios recordados e importar gastos',d:'Que la app recuerde tus comercios y cargar tu planilla de Excel o CSV.'},
  {b:1,id:'h5-ticket-camara',t:'H5. Cargar un ticket (cámara o archivo)',d:'Tomar foto al ticket, o elegir una foto o factura PDF guardada.'},
+ {b:1,id:'h6-eventos',t:'H6. Planificación de eventos y fiestas',d:'Presupuesto, invitados, tareas y notas para un cumpleaños, Navidad o Año Nuevo.'},
  {b:2,id:'a1-fondo-emergencia',t:'A1. Fondo de emergencia',d:'Cuántos meses de gastos cubres y cuánto te falta para tu meta.'},
  {b:2,id:'a2-simulador',t:'A2. Simulador: ¿y si gasto menos?',d:'Prueba un recorte y mira cuánto te sobra al mes y al año.'},
  {b:2,id:'a3-gastos-compartidos',t:'A3. Gastos compartidos',d:'Quién pagó, entre quiénes se reparte y quién le debe a quién.'},
@@ -31,7 +32,7 @@ const VIDEOS=[
 /* Bloques de la lista: 0 = la app completa (los 13 primeros), 1 = Herramientas, 2 = Asistentes */
 const BLOQUES=[
  {t:'La app paso a paso',d:'13 videos para conocer todo lo que hace la app.'},
- {t:'Herramientas',d:'5 videos: una herramienta por video.'},
+ {t:'Herramientas',d:'6 videos: una herramienta por video.'},
  {t:'Asistentes',d:'7 videos: un asistente por video.'}
 ];
 const videoUrl=(id,ext)=>new URL('videos/'+id+'.'+ext,document.baseURI).href;
@@ -53,27 +54,31 @@ function verVideo(i){
 }
 function abrirVideos(){
   const body=el('div'); body.className='masList';
-  const intro=el('p','hint'); intro.textContent='Aprende a usar la app en 25 videos cortos, con voz y subtítulos, en tres bloques que puedes abrir y cerrar con la flecha (cada video pesa unos 2 MB).'; body.append(intro);
-  /* Un bloque desplegable por grupo (con flecha para abrir y cerrar) */
-  let bq=-1, det=null;
+  const intro=el('p','hint'); intro.textContent='Aprende a usar la app en 26 videos cortos, con voz y subtítulos, en tres bloques que puedes abrir y cerrar con la flecha (cada video pesa unos 2 MB).'; body.append(intro);
+  /* Un bloque desplegable por grupo, con flecha para abrir y cerrar. Se hace con un botón y una caja que se oculta (no con <details>):
+     en algunos teléfonos Android el <details> no oculta los botones de adentro y el bloque quedaba fijo. */
+  let bq=-1, caja=null;
   VIDEOS.forEach((v,i)=>{
     const nb=v.b||0;
     if(nb!==bq){
       bq=nb;
-      det=el('details'); det.className='vidBloque'; det.open=(nb===0);
-      det.style.cssText='margin:10px 0; border:1px solid var(--line,#d9d9d9); border-radius:14px; padding:2px 10px 10px';
-      const sm=el('summary'); sm.style.cssText='cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px; padding:10px 0 6px; min-height:44px';
+      const marco=el('div'); marco.className='vidBloque';
+      marco.style.cssText='margin:10px 0; border:1px solid var(--line,#d9d9d9); border-radius:14px; padding:2px 10px 10px';
+      const sm=el('button'); sm.type='button'; sm.style.cssText='all:unset; box-sizing:border-box; width:100%; cursor:pointer; display:flex; align-items:center; gap:8px; padding:10px 0 6px; min-height:44px';
       const fl=el('span'); fl.textContent='▾'; fl.className='vidFlecha'; fl.setAttribute('aria-hidden','true'); fl.style.cssText='font-size:18px; transition:transform .2s; flex:none';
-      const tx=el('span'); tx.style.cssText='display:grid; gap:2px; min-width:0'; const t=el('b'); t.textContent=BLOQUES[nb].t; t.style.fontSize='16px'; const d=el('small'); d.textContent=BLOQUES[nb].d; tx.append(t,d);
-      sm.append(fl,tx); det.append(sm);
-      const upd=()=>{ fl.style.transform=det.open?'rotate(0deg)':'rotate(-90deg)'; }; det.addEventListener('toggle',upd); upd();
-      body.append(det);
+      const tx=el('span'); tx.style.cssText='display:grid; gap:2px; min-width:0; text-align:left'; const t=el('b'); t.textContent=BLOQUES[nb].t; t.style.fontSize='16px'; const d=el('small'); d.textContent=BLOQUES[nb].d; tx.append(t,d);
+      sm.append(fl,tx);
+      const cj=el('div'); cj.className='vidCaja'; caja=cj;
+      const poner=ab=>{ cj.hidden=!ab; cj.style.display=ab?'':'none'; fl.style.transform=ab?'rotate(0deg)':'rotate(-90deg)'; sm.setAttribute('aria-expanded',String(ab)); };
+      poner(nb===0);
+      sm.addEventListener('click',()=>poner(cj.hidden));
+      marco.append(sm,cj); body.append(marco);
     }
     const b=el('button','btn masItem'); b.type='button';
     b.innerHTML='<img alt="" width="56" height="56" loading="lazy" style="border-radius:12px; object-fit:cover; flex:none; background:var(--chip)" src="'+videoUrl(v.id,'jpg')+'"><span><b></b><small></small></span>';
     b.querySelector('b').textContent=v.t; b.querySelector('small').textContent=v.d; b.querySelector('span').setAttribute('data-i18n-skip','');
     b.addEventListener('click',()=>{ closeModal(); verVideo(i); });
-    det.append(b);
+    caja.append(b);
   });
   modal('Videos de ayuda',body,[{label:'Cerrar'}]);
 }
@@ -81,7 +86,7 @@ function abrirVideos(){
 function buildVideosCard(){
   const c=el('section','card'); c.id='videosCard'; c.style.marginTop='16px';
   const h=el('header'); const t=el('h2'); t.textContent='Videos de ayuda'; h.append(t); c.append(h);
-  const p=el('p','hint'); p.textContent='Aprende a usar la app en 25 videos cortos, con voz y subtítulos. Necesitas internet para verlos.'; c.append(p);
+  const p=el('p','hint'); p.textContent='Aprende a usar la app en 26 videos cortos, con voz y subtítulos. Necesitas internet para verlos.'; c.append(p);
   const tools=el('div','tools'); const b=el('button','btn primary'); b.type='button'; b.textContent='▶ Ver los videos'; b.addEventListener('click',abrirVideos); tools.append(b); c.append(tools);
   return c;
 }

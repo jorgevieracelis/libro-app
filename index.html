@@ -388,9 +388,10 @@ body.auth .loginbox .err{text-align:center}
 .qgrid{
   display:grid; gap:16px; align-items:start;
   grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
-  grid-template-areas:"ing egr" "pla egr" "ant egr";
+  grid-template-areas:"ing egr" "inv ant" "inv pla";
 }
 .qgrid > .card[data-sec="ingresos"]{grid-area:ing}
+.qgrid > .card[data-sec="ingresosVar"]{grid-area:inv}
 .qgrid > .card[data-sec="plataformas"]{grid-area:pla}
 .qgrid > .card[data-sec="egresos"]{grid-area:egr}
 .qgrid > .card[data-sec="anticipados"]{grid-area:ant}
@@ -609,7 +610,7 @@ body.modalOpen{overflow:hidden}
 .pickRow{display:flex; gap:8px; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--line)}
 .pickRow .pn{min-width:0; flex:1} .pickRow small{display:block; color:var(--muted)}
 @media (max-width: 900px){
-  .qgrid{grid-template-columns:minmax(0,1fr); grid-template-areas:"ing" "egr" "pla" "ant"}
+  .qgrid{grid-template-columns:minmax(0,1fr); grid-template-areas:"ing" "inv" "egr" "ant" "pla"}
 }
 @media (max-width: 640px){
   main{padding:12px 10px 40px}
@@ -1237,6 +1238,7 @@ const FB=new URL('vendor/firebase/',document.baseURI).href;
 <script src="js/respaldo.js"></script>
 <script src="js/calculadoras.js"></script>
 <script src="js/comprobantes.js"></script>
+<script src="js/eventos.js"></script>
 <script src="js/facturas.js"></script>
 <script src="js/visual.js"></script>
 <script src="js/plegables.js"></script>

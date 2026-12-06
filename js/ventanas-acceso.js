@@ -2,8 +2,15 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.26.0';
+const APP_VERSION='2.27.0';
 const NOVEDADES=[
+ {v:'2.27.0', fecha:'6 dic 2026', items:[
+  'Herramientas: nueva «Planificación de eventos y fiestas» (cumpleaños, Navidad, Año Nuevo, aniversario y más): presupuesto con gasto estimado y real, invitados con confirmación, tareas con fecha y anotaciones, y un resumen con lo que te queda y el costo por persona. Hay un video nuevo que lo explica (bloque Herramientas, ahora con 6 videos)',
+  'Videos de ayuda: ahora los bloques (La app paso a paso, Herramientas y Asistentes) se abren y se cierran de verdad al tocar la flecha, también en teléfonos más viejos'
+ ]},
+ {v:'2.26.1', fecha:'6 dic 2026', items:[
+  'Arreglo: en el Libro, las secciones ahora se ven de verdad en este orden en el teléfono y en la computadora: Ingresos fijos, Ingresos variables, Egresos fijos, Egresos variables y, al final, Plataformas y suscripciones (en la versión anterior el orden visual no cambiaba)'
+ ]},
  {v:'2.26.0', fecha:'6 dic 2026', items:[
   'Libro: ahora las secciones van en este orden: Ingresos fijos, Ingresos variables, Egresos fijos, Egresos variables y, al final, Plataformas y suscripciones',
   'Ingresos: nueva etiqueta «Corresponde a…» para anotar de qué mes es un cobro (por ejemplo, un sueldo que se cobra con un mes de atraso). Solo es una etiqueta: el dinero se suma en el mes donde lo anotas',

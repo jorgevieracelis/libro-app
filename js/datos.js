@@ -252,7 +252,7 @@ function mergeMes(base,local,server){
 }
 function mergeExtras(base,local,server){
   const o={...server};
-  ['deudas','metas','repetidos','comercios','ops','recurrentes','cpPersonas','cpGastos','cpPagos','cpRepite'].forEach(k=>{ o[k]=mergeLista(base&&base[k],local[k]||[],server[k]||[]); });
+  ['deudas','metas','repetidos','comercios','ops','recurrentes','cpPersonas','cpGastos','cpPagos','cpRepite','eventos'].forEach(k=>{ o[k]=mergeLista(base&&base[k],local[k]||[],server[k]||[]); });
   const pb=(base&&base.presupuesto)||{}, pl=local.presupuesto||{}, p={...(server.presupuesto||{})};
   new Set([...Object.keys(pb),...Object.keys(pl)]).forEach(c=>{ if(!igualJ(pl[c],pb[c])){ if(pl[c]==null) delete p[c]; else p[c]=pl[c]; } });
   o.presupuesto=p;

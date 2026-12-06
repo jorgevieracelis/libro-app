@@ -4,7 +4,7 @@
 /* Se guardan en un solo documento (hogares/{id}/ahorro/extras), que las reglas ya permiten. */
 const CATS_PRESU=CATS.concat(['Plataformas y servicios','Tarjeta de crédito']);
 const presuExtra=new Set();
-let extras={presupuesto:{},deudas:[],metas:[],repetidos:[],comercios:[],ops:[],recurrentes:[],extraDeuda:null,orden:'bola',feBase:null,feMeses:3,cpPersonas:[],cpGastos:[],cpPagos:[],cpRepite:[]};
+let extras={presupuesto:{},deudas:[],metas:[],repetidos:[],comercios:[],ops:[],recurrentes:[],extraDeuda:null,orden:'bola',feBase:null,feMeses:3,cpPersonas:[],cpGastos:[],cpPagos:[],cpRepite:[],eventos:[]};
 const extrasRef=()=>FS.doc(db,'hogares',hogarId,'ahorro','extras');
 const posOrNull=v=>(typeof v==='number'&&isFinite(v)&&v>=0)?v:null;
 const shortId=x=>String(x||uid()).replace(/[^A-Za-z0-9]/g,'').slice(0,20)||uid();
@@ -17,7 +17,7 @@ function normPartes(x){
 function normExtras(d){
   d=(d&&typeof d==='object')?d:{};
   const o={presupuesto:{},deudas:[],metas:[],repetidos:[],comercios:[],ops:[],recurrentes:[],extraDeuda:posOrNull(d.extraDeuda),orden:d.orden==='avalancha'?'avalancha':'bola',
-    feBase:posOrNull(d.feBase),feMeses:Math.min(24,Math.max(1,Math.round(Number(d.feMeses))||3)),cpPersonas:[],cpGastos:[],cpPagos:[],cpRepite:[]};
+    feBase:posOrNull(d.feBase),feMeses:Math.min(24,Math.max(1,Math.round(Number(d.feMeses))||3)),cpPersonas:[],cpGastos:[],cpPagos:[],cpRepite:[],eventos:[]};
   if(d.presupuesto&&typeof d.presupuesto==='object') CATS_PRESU.forEach(c=>{ const v=posOrNull(d.presupuesto[c]); if(v>0) o.presupuesto[c]=v; });
   (Array.isArray(d.deudas)?d.deudas:[]).slice(0,40).forEach(x=>{ if(x&&typeof x==='object') o.deudas.push({id:shortId(x.id),n:String(x.n||'').slice(0,80),saldo:posOrNull(x.saldo),cuota:posOrNull(x.cuota),tasa:posOrNull(x.tasa)}); });
   (Array.isArray(d.metas)?d.metas:[]).slice(0,40).forEach(x=>{ if(x&&typeof x==='object') o.metas.push({id:shortId(x.id),n:String(x.n||'').slice(0,80),meta:posOrNull(x.meta),ahorrado:posOrNull(x.ahorrado),fecha:MES_RE.test(x.fecha||'')?x.fecha:'',inicio:MES_RE.test(x.inicio||'')?x.inicio:''}); });
@@ -43,6 +43,17 @@ function normExtras(d){
     if(x&&typeof x==='object'&&posOrNull(x.m)>0&&String(x.de||'').trim()&&String(x.a||'').trim()) o.cpPagos.push({id:shortId(x.id),f:/^\d{4}-\d{2}-\d{2}$/.test(x.f||'')?x.f:'',de:shortId(x.de),a:shortId(x.a),m:posOrNull(x.m)});
   });
   (Array.isArray(d.ops)?d.ops:[]).slice(-300).forEach(x=>{ if(x&&typeof x==='object'&&String(x.id||'').trim()) o.ops.push({id:shortId(x.id),f:/^\d{4}-\d{2}-\d{2}$/.test(x.f||'')?x.f:''}); });
+  /* Eventos y fiestas: presupuesto, invitados, tareas y notas */
+  const fIso=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';
+  (Array.isArray(d.eventos)?d.eventos:[]).slice(0,30).forEach(x=>{
+    if(!x||typeof x!=='object') return;
+    const e={id:shortId(x.id),n:String(x.n||'').slice(0,60),tipo:['cumple','navidad','anio','aniv','bautizo','reunion','otro'].includes(x.tipo)?x.tipo:'otro',f:fIso(x.f),pres:posOrNull(x.pres)>0?posOrNull(x.pres):null,
+      esp:(Number(x.esp)>0)?Math.min(2000,Math.round(Number(x.esp))):null,items:[],gente:[],tareas:[],notas:String(x.notas||'').slice(0,3000)};
+    (Array.isArray(x.items)?x.items:[]).slice(0,60).forEach(y=>{ if(y&&typeof y==='object') e.items.push({id:shortId(y.id),n:String(y.n||'').slice(0,60),est:posOrNull(y.est)>0?posOrNull(y.est):null,real:posOrNull(y.real)>0?posOrNull(y.real):null,pag:y.pag===true}); });
+    (Array.isArray(x.gente)?x.gente:[]).slice(0,150).forEach(y=>{ if(y&&typeof y==='object') e.gente.push({id:shortId(y.id),n:String(y.n||'').slice(0,60),cant:Math.min(99,Math.max(1,Math.round(Number(y.cant))||1)),est:['si','no'].includes(y.est)?y.est:'?'}); });
+    (Array.isArray(x.tareas)?x.tareas:[]).slice(0,60).forEach(y=>{ if(y&&typeof y==='object') e.tareas.push({id:shortId(y.id),t:String(y.t||'').slice(0,100),f:fIso(y.f),ok:y.ok===true}); });
+    o.eventos.push(e);
+  });
   return o;
 }
 /* Gastos recurrentes: cada mes que existe (hasta el mes que viene) se agrega solo como egreso fijo, una vez por mes.
@@ -69,7 +80,7 @@ function aplicarRecurrentes(ex,ms,qDeDia_,hoyId){
 let baseExtras=null, extrasSaving=false, extrasAgain=false;
 async function loadExtras(){
   try{ const s=await FS.getDoc(extrasRef()); if(s.exists()){ extras=normExtras(s.data()); baseExtras=normExtras(s.data()); } else baseExtras=normExtras({}); }catch(e){}
-  renderPresupuesto(); renderVenc(); renderComercios(); if(document.getElementById('view-plan')) renderPlan();
+  renderPresupuesto(); renderVenc(); renderComercios(); renderEventos(); if(document.getElementById('view-plan')) renderPlan();
   generarRepetidos(); generarRecurrentes(); watchExtras();
 }
 function generarRecurrentes(){
