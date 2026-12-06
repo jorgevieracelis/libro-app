@@ -31,6 +31,7 @@ function duplicateRow(q,sec,row){
   const idx=qd[sec].indexOf(row);
   const copy=normRow(row,sec); copy.id=uid();
   if(sec==='egresos'||sec==='anticipados') copy.pagado=false;
+  delete copy.corr;
   if(idx>=0) qd[sec].splice(idx+1,0,copy); else qd[sec].push(copy);
   renderList(q,sec); refreshComputed(); markDirty();
   toast('Línea duplicada');
@@ -60,7 +61,31 @@ function simpleRow(q,sec,row){
     moneyInput(()=>row.m,v=>{row.m=v;},()=>refreshComputed(),()=>afterEdit(q,sec,row,d)),
     delBtn(()=>removeRow(q,sec,row.id))
   );
+  if(sec==='ingresos'||sec==='ingresosVar') d.append(corrCtl(row,d,q,sec));
   return d;
+}
+/* «Corresponde a»: etiqueta opcional para un cobro que es de otro mes (por ejemplo, un sueldo que se cobra con un mes de atraso). No cambia en qué mes se suma el dinero. */
+function corrCtl(row,d,q,sec){
+  const w=el('div','corr'); w.style.cssText='grid-column:1 / -1; font-size:12px; color:var(--muted); margin:-2px 0 2px 2px';
+  const pintar=()=>{
+    w.replaceChildren();
+    const b=el('button','link'); b.type='button'; b.style.cssText='font-size:12px; padding:2px 0; min-height:28px';
+    b.textContent=row.corr?('Corresponde a: '+monthLabel(row.corr)+' ✎'):'＋ Corresponde a…';
+    if(!row.corr) b.style.opacity='.75';
+    b.setAttribute('aria-label',row.corr?'Cambiar el mes al que corresponde este ingreso':'Indicar a qué mes corresponde este ingreso');
+    b.addEventListener('click',()=>{
+      const body=el('div');
+      const p=el('p','small'); p.textContent='Úsalo cuando el cobro es de otro mes, por ejemplo un sueldo que se cobra con un mes de atraso. El dinero se sigue sumando en este mes; solo queda anotado de qué mes es.'; body.append(p);
+      const s=el('select'); s.setAttribute('aria-label','Corresponde a'); s.style.cssText='width:100%; margin-top:8px';
+      const o0=el('option'); o0.value=''; o0.textContent='Sin indicar (es de este mes)'; s.append(o0);
+      for(let k=-8;k<=1;k++){ const id=addMonthsId(cur,k); const o=el('option'); o.value=id; o.textContent=monthLabel(id)+(id===cur?' (este mes)':''); if(id===row.corr) o.selected=true; s.append(o); }
+      body.append(s);
+      modal('Corresponde a',body,[{label:'Cancelar'},{label:'Guardar',cls:'primary',onClick:()=>{ if(s.value) row.corr=s.value; else delete row.corr; markDirty(); pintar(); setTimeout(()=>renderList(q,sec),0); }}]);
+    });
+    w.append(b);
+  };
+  pintar();
+  return w;
 }
 function catSelect(val,onChange){
   const s=el('select'); s.setAttribute('aria-label','Categoría');
@@ -356,9 +381,9 @@ function buildQ(q){
   g.append(
     card(q,'ingresos','Ingresos fijos','ingresosFijos','Puedes cambiar los montos cuando quieras; los ingresos pueden variar.'),
     card(q,'ingresosVar','Ingresos variables','ingresosVar','Cualquier ingreso extra: una changa, una venta, un trabajo puntual…'),
-    card(q,'plataformas','Plataformas y suscripciones','platTotal','Netflix, internet, celulares, etc. Lo que anotes acá se refleja en <b>Egresos fijos</b> (puedes destildar "En egresos" si no quieres que cuente).'),
     card(q,'egresos','Egresos fijos','egresos','Los gastos que se repiten cada mes: tú decides cuáles cargar (la cuota de la casa o el alquiler, el seguro del auto, el colegio, los servicios…). Cada hogar es distinto.'),
-    card(q,'anticipados','Egresos variables','antic',null)
+    card(q,'anticipados','Egresos variables','antic',null),
+    card(q,'plataformas','Plataformas y suscripciones','platTotal','Netflix, internet, celulares, etc. Lo que anotes acá se refleja en <b>Egresos fijos</b> (puedes destildar "En egresos" si no quieres que cuente).')
   );
   v.append(g);
   return v;

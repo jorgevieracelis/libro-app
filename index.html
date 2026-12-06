@@ -917,6 +917,53 @@ body.modalOpen #fabRapido{display:none}
 @keyframes spUp{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
 @keyframes spWave{0%,60%,100%{transform:translateY(0); opacity:.5} 30%{transform:translateY(-7px); opacity:1}}
 @media (prefers-reduced-motion: reduce){ .spLogo .sp1{stroke-dasharray:70 100!important} }
+/* ---- Barras animadas de fondo (pantalla de inicio, ingreso y bloqueo) ---- */
+.gBars{position:absolute; left:0; right:0; bottom:0; height:var(--gh,300px); display:flex; align-items:flex-end; gap:9px; padding:0 20px; pointer-events:none; z-index:0; overflow:hidden}
+.gBars i{flex:1; height:var(--h,60%); border-radius:8px 8px 0 0; background:linear-gradient(#f28c28,rgba(242,140,40,.08)); opacity:.55; transform-origin:bottom; animation:gBar 3.4s ease-in-out infinite; animation-delay:var(--d,0s)}
+.gBars i:nth-child(1){--h:30%; --d:0s} .gBars i:nth-child(2){--h:52%; --d:-.6s} .gBars i:nth-child(3){--h:40%; --d:-1.2s}
+.gBars i:nth-child(4){--h:70%; --d:-1.8s} .gBars i:nth-child(5){--h:58%; --d:-2.4s} .gBars i:nth-child(6){--h:100%; --d:-3s}
+.gBars .gLine{position:absolute; left:0; bottom:0; width:100%; height:100%}
+.gBars .gLine polyline{stroke-dasharray:100; animation:gDraw 5s ease-in-out infinite}
+.gBars .gLine circle{animation:gDot 5s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+@keyframes gBar{0%,100%{transform:scaleY(.5)} 50%{transform:scaleY(1)}}
+@keyframes gDraw{0%{stroke-dashoffset:100} 55%,100%{stroke-dashoffset:0}}
+@keyframes gDot{0%,50%{opacity:0; transform:scale(.4)} 62%,100%{opacity:1; transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){ .gBars i,.gBars .gLine polyline,.gBars .gLine circle{animation:none!important} .gBars .gLine polyline{stroke-dashoffset:0} }
+/* Pantalla de inicio: logo con aro arriba, barras que suben y barra de carga abajo */
+#splash{justify-content:flex-start; padding-top:15vh; gap:16px}
+#splash .spB{--gh:min(230px,34vh); bottom:84px}
+#splash .spB .gLine{display:none}
+#splash .spLogo{position:relative; z-index:1}
+#splash b,#splash small,.spLogo{position:relative; z-index:1}
+#splash small{margin-top:-8px}
+#spBar{position:absolute; left:30px; right:30px; bottom:58px; width:auto; margin:0; z-index:2}
+#spMsg{position:absolute; left:0; right:0; bottom:30px; text-align:center; margin:0; z-index:2}
+/* Ingreso (solo la pantalla «Ingresar»): fondo azul con barras que suben y bajan */
+body.lgOn #authHero{display:none}
+body.lgOn #login{position:fixed; inset:0; z-index:5; margin:0; width:100%; min-height:0; overflow:auto; padding:0 22px; display:flex; justify-content:center; align-items:flex-start; background:linear-gradient(180deg,#0b1d3f,#14327a)}
+body.lgOn #login .gBars{position:fixed; --gh:min(300px,42vh)}
+body.lgOn #login .loginbox{position:relative; z-index:2; background:transparent; box-shadow:none; padding:26px 0 40px; max-width:400px; color:#fff}
+.lgHead{display:none}
+body.lgOn .lgHead{display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; margin:8px 0 10px}
+.lgHead img{width:min(104px,24vw); height:auto; aspect-ratio:1; border-radius:24px; box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.lgHead b{font-size:26px; letter-spacing:-.01em} .lgHead b span{color:#f28c28} .lgHead small{font-size:13px; opacity:.85}
+body.lgOn #login .loginbox h2{color:#fff; font-size:17px; margin-top:4px}
+body.lgOn #login .loginbox label{color:#cfd9ee}
+body.lgOn #login .loginbox input{background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.28); color:#fff}
+body.lgOn #login .loginbox input::placeholder{color:rgba(255,255,255,.5)}
+body.lgOn #login .loginbox .btn.primary{background:#f28c28; color:#111; border:0; box-shadow:0 6px 16px rgba(0,0,0,.25)}
+body.lgOn #login .loginbox .link{color:#ffc88a}
+body.lgOn #login .loginbox a.link,body.lgOn #login .loginbox .small{color:#cfd9ee!important}
+body.lgOn #login .loginbox .err{color:#ffb4a8}
+body.lgOn #login .loginbox .small a:not(.link){color:#ffc88a}
+/* Pantalla de bloqueo (PIN o huella): mismo fondo */
+#lockScreen.lkFull{background:linear-gradient(180deg,#0b1d3f,#14327a); color:#fff; overflow:hidden}
+#lockScreen .gBars{--gh:min(300px,42vh)}
+#lockScreen .lkBox{position:relative; z-index:2}
+#lockScreen .lkBox h2{color:#fff} #lockScreen .lkBox .small{color:#cfd9ee}
+#lockScreen .lkBox .btn.primary{background:#f28c28; color:#111; border:0}
+#lockScreen .lkBox input.txt{background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.28); color:#fff}
+#lockScreen .lkBox .link{color:#ffc88a} #lockScreen .lkBox .err{color:#ffb4a8}
 /* Letra grande del teléfono (Ajustes → Tamaño de fuente): que nada se salga de su caja */
 @media (max-width:640px){
   #bottomNav:not([hidden]){grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -997,10 +1044,12 @@ body.modalOpen #fabRapido{display:none}
   #bottomNav .bub .ico,.sbIt .bub .ico,#bottomNav .ico-line,.sbIt .ico-line,#bottomNav .bub::after,.sbIt .bub::after{animation:none!important}
   #bottomNav .bub::before,.sbIt .bub::before,.ico-fill{transition:none!important}
 }
+/* «Corresponde a» de los ingresos: no se muestra en las líneas vacías */
+.row.blank>.corr{display:none}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="spLogo"><svg viewBox="0 0 128 128"><circle class="sp0" cx="64" cy="64" r="59" pathLength="100"></circle><circle class="sp1" cx="64" cy="64" r="59" pathLength="100"></circle></svg><img src="icon-192.png" alt=""></div><b>Libro de Finanzas</b><small>Un hogar organizado con propósito</small><span class="spDots"><i></i><i></i><i></i></span><span id="spBar" aria-hidden="true"><i></i></span><span id="spMsg" role="status">Abriendo tu libro…</span></div>
+<div id="splash" aria-hidden="true"><div class="gBars spB" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><svg class="gLine" viewBox="0 0 290 300" preserveAspectRatio="none"><polyline pathLength="100" points="30,230 75,170 120,200 165,120 210,150 255,40" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="255" cy="40" r="7" fill="#fff"/></svg></div><div class="spLogo"><svg viewBox="0 0 128 128"><circle class="sp0" cx="64" cy="64" r="59" pathLength="100"></circle><circle class="sp1" cx="64" cy="64" r="59" pathLength="100"></circle></svg><img src="icon-192.png" alt=""></div><b>Libro de Finanzas</b><small>Un hogar organizado con propósito</small><span id="spBar" aria-hidden="true"><i></i></span><span id="spMsg" role="status">Abriendo tu libro…</span></div>
 <div class="flagbar"></div>
 
 <header class="top">
@@ -1058,7 +1107,9 @@ body.modalOpen #fabRapido{display:none}
 </div>
 
 <div id="login" class="center auth" hidden>
+  <div class="gBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><svg class="gLine" viewBox="0 0 290 300" preserveAspectRatio="none"><polyline pathLength="100" points="30,230 75,170 120,200 165,120 210,150 255,40" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="255" cy="40" r="7" fill="#fff"/></svg></div>
   <form class="loginbox" id="loginForm">
+    <div class="lgHead"><img src="icon-192.png" alt=""><b>Libro de <span>Finanzas</span></b><small>Un hogar organizado con propósito</small></div>
     <h2 id="authTitle">Ingresar</h2>
     <label>Correo <input type="email" id="lEmail" autocomplete="username" required></label>
     <label>Clave <input type="password" id="lPass" autocomplete="current-password" required minlength="6"></label>
@@ -1125,6 +1176,7 @@ body.modalOpen #fabRapido{display:none}
 </section>
 <div id="verFooter" hidden><button type="button" id="verBtn" aria-label="Ver las novedades de esta versión"><span id="verTxt"></span><span id="verDot" class="verDot" hidden></span></button> <button type="button" id="bvBtn" aria-label="Ver de nuevo la bienvenida">Ver bienvenida</button><p class="copyr">© 2026 Ing. Jorge A. Viera C. Todos los derechos reservados.</p></div>
 <div id="lockScreen" class="lkBack lkFull" hidden role="dialog" aria-modal="true" aria-label="App bloqueada">
+  <div class="gBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><svg class="gLine" viewBox="0 0 290 300" preserveAspectRatio="none"><polyline pathLength="100" points="30,230 75,170 120,200 165,120 210,150 255,40" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="255" cy="40" r="7" fill="#fff"/></svg></div>
   <div class="lkBox">
     <div class="lkLogos"><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px"></div>
     <h2>Libro de Finanzas</h2>

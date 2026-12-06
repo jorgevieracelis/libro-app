@@ -96,7 +96,7 @@ function setView(v){
   vistaActual=v;
   $('#loading').hidden=v!=='loading'; $('#login').hidden=v!=='login'; $('#setup').hidden=v!=='setup';
   $('#nohogar').hidden=v!=='nohogar'; $('#verify').hidden=v!=='verify';
-  document.body.classList.toggle('auth',v==='login'||v==='verify'||v==='nohogar');
+  document.body.classList.toggle('auth',v==='login'||v==='verify'||v==='nohogar'); document.body.classList.toggle('lgOn',v==='login');
   const app=v==='app'; $('#controls').hidden=!app; $('#main').hidden=!app; $('#versiculo').hidden=!app; $('#verFooter').hidden=!app;
   $('#tabs').hidden=!(app&&cur); $('#bottomNav').hidden=!(app&&cur); if(typeof sidebarMostrar==='function') sidebarMostrar(!!(app&&cur)); { const fab=$('#fabRapido'); if(fab) fab.hidden=!(app&&cur); }
 }
@@ -113,6 +113,7 @@ function normRow(r,sec){
   const o={id:String(r.id||uid()), n:capIni(r.n), m:(typeof r.m==='number'&&isFinite(r.m))?r.m:null};
   if(sec==='plataformas'){ o.r=r.r!==false; o.pagado=r.pagado===true; }
   if(sec==='egresos'||sec==='anticipados'){ o.cat=normCat(r.cat); o.pagado=r.pagado===true; }
+  if(sec==='ingresos'||sec==='ingresosVar'){ if(typeof r.corr==='string'&&MES_RE.test(r.corr)) o.corr=r.corr; }   /* «Corresponde a»: mes al que pertenece el cobro (solo una etiqueta; no mueve el dinero de mes) */
   if(sec==='anticipados'){ const nt=String(r.nota==null?'':r.nota).trim().slice(0,200); if(nt) o.nota=nt; }   /* nota de la compra rápida (＋) */
   if(sec==='tarjeta'){
     o.cuotas=(typeof r.cuotas==='number'&&CUOTAS_OPC.includes(r.cuotas))?r.cuotas:1;

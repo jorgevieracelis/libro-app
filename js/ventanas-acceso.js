@@ -2,8 +2,14 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.25.1';
+const APP_VERSION='2.26.0';
 const NOVEDADES=[
+ {v:'2.26.0', fecha:'6 dic 2026', items:[
+  'Libro: ahora las secciones van en este orden: Ingresos fijos, Ingresos variables, Egresos fijos, Egresos variables y, al final, Plataformas y suscripciones',
+  'Ingresos: nueva etiqueta «Corresponde a…» para anotar de qué mes es un cobro (por ejemplo, un sueldo que se cobra con un mes de atraso). Solo es una etiqueta: el dinero se suma en el mes donde lo anotas',
+  'Videos de ayuda: la lista tiene tres bloques con flecha para abrir y cerrar (La app paso a paso, Herramientas y Asistentes)',
+  'Pantalla de inicio y de ingreso nuevas: logo con aro, barras animadas de fondo y barra de carga; el bloqueo con PIN o huella usa el mismo diseño'
+ ]},
  {v:'2.25.1', fecha:'5 dic 2026', items:[
   'Arreglo: si abrías la app con poca señal justo después de una actualización, podía aparecer «Falta configurar Firebase». Ahora la app guarda ese archivo y, si no logra bajarlo, avisa que no hay buena señal y se reintenta sola'
  ]},
@@ -260,7 +266,7 @@ function nextMonthId(){
   let y=Number(last.slice(0,4)), m=Number(last.slice(5,7))+1; if(m>12){m=1;y++;}
   return y+'-'+String(m).padStart(2,'0');
 }
-const cloneRows=(rows,sec)=>rows.filter(r=>!isBlank(r,sec)).map(r=>{const o=normRow(r,sec); o.id=uid(); if('pagado' in o) o.pagado=false; return o;});
+const cloneRows=(rows,sec)=>rows.filter(r=>!isBlank(r,sec)).map(r=>{const o=normRow(r,sec); o.id=uid(); if('pagado' in o) o.pagado=false; delete o.corr; return o;});
 function createMonth(id,opts){
   if(months[id]){ cur=id; tab='resumen'; render(); toast('Ese mes ya existía: te lo muestro'); return; }
   const src=(opts&&months[cur])?months[cur]:null; const md={v:1, ...normMonthFields(src||{})};

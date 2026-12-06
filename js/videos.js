@@ -53,21 +53,27 @@ function verVideo(i){
 }
 function abrirVideos(){
   const body=el('div'); body.className='masList';
-  const intro=el('p','hint'); intro.textContent='Aprende a usar la app en 25 videos cortos, con voz y subtítulos, en tres bloques: la app paso a paso, Herramientas y Asistentes (cada uno pesa unos 2 MB).'; body.append(intro);
-  let bq=-1;
+  const intro=el('p','hint'); intro.textContent='Aprende a usar la app en 25 videos cortos, con voz y subtítulos, en tres bloques que puedes abrir y cerrar con la flecha (cada video pesa unos 2 MB).'; body.append(intro);
+  /* Un bloque desplegable por grupo (con flecha para abrir y cerrar) */
+  let bq=-1, det=null;
   VIDEOS.forEach((v,i)=>{
     const nb=v.b||0;
     if(nb!==bq){
       bq=nb;
-      const h=el('h3'); h.textContent=BLOQUES[nb].t; h.style.cssText='margin:'+(i?'18px':'6px')+' 0 2px; font-size:16px';
-      const hp=el('p','hint'); hp.textContent=BLOQUES[nb].d; hp.style.margin='0 0 6px';
-      body.append(h,hp);
+      det=el('details'); det.className='vidBloque'; det.open=(nb===0);
+      det.style.cssText='margin:10px 0; border:1px solid var(--line,#d9d9d9); border-radius:14px; padding:2px 10px 10px';
+      const sm=el('summary'); sm.style.cssText='cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px; padding:10px 0 6px; min-height:44px';
+      const fl=el('span'); fl.textContent='▾'; fl.className='vidFlecha'; fl.setAttribute('aria-hidden','true'); fl.style.cssText='font-size:18px; transition:transform .2s; flex:none';
+      const tx=el('span'); tx.style.cssText='display:grid; gap:2px; min-width:0'; const t=el('b'); t.textContent=BLOQUES[nb].t; t.style.fontSize='16px'; const d=el('small'); d.textContent=BLOQUES[nb].d; tx.append(t,d);
+      sm.append(fl,tx); det.append(sm);
+      const upd=()=>{ fl.style.transform=det.open?'rotate(0deg)':'rotate(-90deg)'; }; det.addEventListener('toggle',upd); upd();
+      body.append(det);
     }
     const b=el('button','btn masItem'); b.type='button';
     b.innerHTML='<img alt="" width="56" height="56" loading="lazy" style="border-radius:12px; object-fit:cover; flex:none; background:var(--chip)" src="'+videoUrl(v.id,'jpg')+'"><span><b></b><small></small></span>';
     b.querySelector('b').textContent=v.t; b.querySelector('small').textContent=v.d; b.querySelector('span').setAttribute('data-i18n-skip','');
     b.addEventListener('click',()=>{ closeModal(); verVideo(i); });
-    body.append(b);
+    det.append(b);
   });
   modal('Videos de ayuda',body,[{label:'Cerrar'}]);
 }
