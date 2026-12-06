@@ -241,6 +241,9 @@ function compraRapida(){
       if(cR.checked && iN.value.trim() && row.cat){ comercioAprender(extras,iN.value,row.cat); }
       if(opLeida){ comprobanteAnotar(extras,opLeida,fecha); }
       if((cR.checked&&iN.value.trim()&&row.cat)||opLeida) saveExtras();
+      { const tope=num(extras.presupuesto&&extras.presupuesto[row.cat]); let paso=false;
+        if(tope>0&&months[mId]){ const g=num(gastoPorCategoria(months[mId])[row.cat]); paso=g>tope&&(g-num(row.m))<=tope; }
+        sonar(paso?'aviso':'guardar'); }
       toast('Guardado en '+monthLabel(mId)+' · '+qname(q)+': '+row.n+(fueraDeMes?' (ese mes no existe en tu libro, quedó en el mes abierto)':''));
     }}
   ]);

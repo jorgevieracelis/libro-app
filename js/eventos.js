@@ -5,6 +5,7 @@ const EV_TIPOS=[['cumple','🎂','Cumpleaños'],['navidad','🎄','Navidad'],['a
 const EV_RUBROS=['Comida','Bebidas','Torta','Decoración','Música','Local','Regalos','Invitaciones','Descartables'];
 const evTipo=k=>EV_TIPOS.find(t=>t[0]===k)||EV_TIPOS[EV_TIPOS.length-1];
 let evSel=null, evTab='resumen';
+const evExc=new Map();   /* evento -> ¿ya estaba pasado del presupuesto? (para avisar solo al pasarse) */
 
 function evTotales(e){
   const items=e.items||[], gente=e.gente||[], tareas=e.tareas||[];
@@ -45,7 +46,12 @@ function renderEventos(){
   host.replaceChildren();
   const h=el('header'); const t=el('h2'); t.textContent='Planificación de eventos y fiestas'; h.append(t); host.append(h);
   const e=extras.eventos.find(x=>x.id===evSel);
-  if(e) evDetalle(host,e); else { evSel=null; evLista(host); }
+  if(e){
+    evDetalle(host,e);
+    const T=evTotales(e), pasado=T.pres>0&&T.previsto>T.pres;
+    if(evExc.get(e.id)===false&&pasado) sonar('aviso');
+    evExc.set(e.id,pasado);
+  } else { evSel=null; evLista(host); }
 }
 
 /* ---------- Lista de eventos ---------- */
@@ -84,7 +90,7 @@ function evNuevo(){
   modal('Nuevo evento',body,[{label:'Cancelar'},{label:'Crear evento',cls:'primary',onClick:()=>{
     const tipo=tp.value, nombre=(n.value||'').trim()||evTipo(tipo)[2];
     const pv=parseMoney(pr.value); const e={id:uid().replace(/[^A-Za-z0-9]/g,'').slice(0,20),n:nombre.slice(0,60),tipo,f:f.value||'',pres:(!Number.isNaN(pv)&&pv>0)?pv:null,esp:Math.max(0,Math.min(2000,Math.round(Number(inv.value))||0))||null,items:[],gente:[],tareas:[],notas:''};
-    extras.eventos.push(e); evSel=e.id; evTab='resumen'; evGuardar(); renderEventos(); toast('Evento creado');
+    extras.eventos.push(e); evSel=e.id; evTab='resumen'; evGuardar(); renderEventos(); sonar('guardar'); toast('Evento creado');
   }}]);
   setTimeout(()=>n.focus(),50);
 }
@@ -147,7 +153,7 @@ function evPres(c,e){
     const r=el('div'); r.style.cssText='border:1px solid var(--line); border-radius:10px; padding:8px; margin:8px 0';
     const l1=el('div'); l1.style.cssText='display:flex; gap:8px; align-items:center';
     const ck=el('input'); ck.type='checkbox'; ck.checked=!!x.pag; ck.setAttribute('aria-label','Pagado: '+x.n); ck.style.cssText='width:24px; height:24px; flex:none';
-    ck.addEventListener('change',()=>{ x.pag=ck.checked; evGuardar(); renderEventos(); });
+    ck.addEventListener('change',()=>{ x.pag=ck.checked; sonar(x.pag?'check':'uncheck'); evGuardar(); renderEventos(); });
     const n=txtInput(x.n||'','Gasto',v=>{ x.n=v.slice(0,60); evGuardar(); }); n.style.cssText='flex:1 1 auto; min-width:0';
     const d=delBtn(()=>{ e.items=e.items.filter(y=>y.id!==x.id); evGuardar(); renderEventos(); }); d.title='Quitar este gasto';
     l1.append(ck,n,d);
@@ -207,7 +213,7 @@ function evTar(c,e){
   ord.forEach(t=>{
     const r=el('div'); r.style.cssText='display:flex; gap:8px; align-items:center; margin:6px 0';
     const ck=el('input'); ck.type='checkbox'; ck.checked=!!t.ok; ck.setAttribute('aria-label','Hecha: '+t.t); ck.style.cssText='width:24px; height:24px; flex:none';
-    ck.addEventListener('change',()=>{ t.ok=ck.checked; evGuardar(); renderEventos(); });
+    ck.addEventListener('change',()=>{ t.ok=ck.checked; sonar(t.ok?'check':'uncheck'); evGuardar(); renderEventos(); });
     const n=txtInput(t.t||'','Tarea',v=>{ t.t=v.slice(0,100); evGuardar(); }); n.style.cssText='flex:1 1 auto; min-width:0'+(t.ok?'; text-decoration:line-through; opacity:.6':'');
     const f=el('input'); f.type='date'; f.value=t.f||''; f.setAttribute('aria-label','Fecha límite de '+t.t); f.style.cssText='flex:none; width:135px';
     f.addEventListener('change',()=>{ t.f=f.value||''; evGuardar(); });

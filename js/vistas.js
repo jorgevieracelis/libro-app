@@ -104,7 +104,7 @@ function payBtn(row){
     b.setAttribute('aria-label',b.title);
   };
   render();
-  b.addEventListener('click',()=>{ row.pagado=row.pagado!==true; render(); markDirty(); });
+  b.addEventListener('click',()=>{ row.pagado=row.pagado!==true; sonar(row.pagado?'check':'uncheck'); render(); markDirty(); });
   return b;
 }
 /* Compras rápidas (＋) con nota: ícono 📝 junto al concepto que abre y cierra una cajita con lo que se compró (se puede editar) */
@@ -315,7 +315,7 @@ function payToggleField(getFn,setFn){
     b.setAttribute('aria-label',b.title);
   };
   render();
-  b.addEventListener('click',()=>{ setFn(!(getFn()===true)); render(); markDirty(); });
+  b.addEventListener('click',()=>{ setFn(!(getFn()===true)); sonar(getFn()===true?'check':'uncheck'); render(); markDirty(); });
   return b;
 }
 function renderSearchResults(term,host){
@@ -505,7 +505,7 @@ function buildHerramientas(){
    '<div class="tools" id="toolsExport"></div>'+
    '<p class="small" id="sesion" style="margin-top:14px"></p></section>';
   { const hc=[...v.querySelectorAll('section.card h2')].find(h=>h.textContent==='Herramientas'); if(hc){ hc.closest('section').before(buildCalculadoras()); hc.closest('section').before(buildEventos()); hc.closest('section').before(buildImportarGastos()); }
-    const mo=[...v.querySelectorAll('section.card h2')].find(h=>h.textContent==='Moneda'); if(mo) mo.closest('section').before(buildApariencia()); }
+    const mo=[...v.querySelectorAll('section.card h2')].find(h=>h.textContent==='Moneda'); if(mo){ mo.closest('section').before(buildApariencia()); mo.closest('section').before(buildSonidos()); } }
   { const vc=buildVideosCard(); vc.style.margin='0 0 16px'; v.insertBefore(vc,v.firstChild); const b0=v.children[1]; if(b0&&b0.style) b0.style.marginTop='0'; }
   const searchBox=$('#searchAll',v);
   searchBox.addEventListener('input',()=>renderSearchResults(searchBox.value, $('#searchResults',v)));

@@ -2,8 +2,11 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.27.1';
+const APP_VERSION='2.28.0';
 const NOVEDADES=[
+ {v:'2.28.0', fecha:'6 dic 2026', items:[
+  'Sonidos y vibración suaves, pocos a propósito: al marcar o desmarcar un pago con ✓, al guardar una compra, al cumplir una meta y al pasarte de un tope. Se activan o se apagan por separado en Más → Opciones → Sonido y vibración (hay un botón para probarlos). Con el teléfono en silencio no suena nada'
+ ]},
  {v:'2.27.1', fecha:'6 dic 2026', items:[
   'Videos de ayuda: los tres bloques ahora aparecen plegados (cerrados) al abrir, y se abren o se cierran al tocar su flecha. Si en Opciones elegiste «Recuadros fijos», aparecen abiertos'
  ]},

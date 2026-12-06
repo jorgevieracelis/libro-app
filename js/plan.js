@@ -178,7 +178,7 @@ function renderPresupuesto(){
       if(tope>0){ const r=tope-g; sub.className='small '+(r<0?'neg':''); sub.textContent=r<0?'Te pasaste '+cf.format(-r):'Quedan '+cf.format(r)+(quedan>0?' · unos '+cf.format(r/quedan)+' por día hasta fin de mes':''); }
       else sub.textContent='';
     };
-    const inp=moneyInput(()=>extras.presupuesto[c]==null?null:extras.presupuesto[c],v=>{ if(v>0) extras.presupuesto[c]=v; else delete extras.presupuesto[c]; },upd,()=>{ upd(); saveExtras(); refreshConsejos(); },'Tope');
+    const inp=moneyInput(()=>extras.presupuesto[c]==null?null:extras.presupuesto[c],v=>{ if(v>0) extras.presupuesto[c]=v; else delete extras.presupuesto[c]; },upd,()=>{ upd(); saveExtras(); refreshConsejos(); if(num(extras.presupuesto[c])>0&&num(spent[c])>num(extras.presupuesto[c])) sonar('aviso'); },'Tope');
     top.append(nm,inp); row.append(top,bar,sub); upd(); return row;
   };
   visibles.forEach(c=>host.append(mkRow(c)));
@@ -308,7 +308,7 @@ function metaItem(m){
   };
   const g=el('div','planGrid');
   g.append(lbl('Meta',moneyInput(()=>m.meta,v=>{ m.meta=v; },upd,()=>{ upd(); saveExtras(); },'Meta')),
-    lbl('Ya ahorrado',moneyInput(()=>m.ahorrado,v=>{ m.ahorrado=v; },upd,()=>{ upd(); saveExtras(); },'Ahorrado')));
+    lbl('Ya ahorrado',moneyInput(()=>m.ahorrado,v=>{ m.ahorrado=v; },upd,()=>{ const ya=num(m.meta)>0&&num(m.ahorrado)>=num(m.meta); upd(); saveExtras(); if(ya&&!sonLogros.has(m.id)){ sonLogros.add(m.id); sonar('logro'); } if(!ya) sonLogros.delete(m.id); },'Ahorrado')));
   const fi=el('input','txt'); fi.type='month'; fi.value=m.fecha||''; fi.setAttribute('aria-label','Fecha objetivo');
   fi.addEventListener('change',()=>{ m.fecha=MES_RE.test(fi.value)?fi.value:''; if(m.fecha&&!m.inicio) m.inicio=currentMonthId(); upd(); saveExtras(); });
   g.append(lbl('Fecha objetivo',fi));
@@ -318,7 +318,7 @@ function metaItem(m){
   const ap=el('div','notaAdd'); ap.style.marginTop='6px';
   let aporte=null; const ai=moneyInput(()=>aporte,v=>{ aporte=v; },()=>{},()=>{},'Sumar aporte');
   const ab=el('button','btn'); ab.type='button'; ab.textContent='Sumar';
-  ab.addEventListener('click',()=>{ if(!(aporte>0)){ toast('Escribe cuánto sumar'); return; } m.ahorrado=num(m.ahorrado)+aporte; saveExtras(); toast('Sumados '+cf.format(aporte)); renderPlan(); });
+  ab.addEventListener('click',()=>{ if(!(aporte>0)){ toast('Escribe cuánto sumar'); return; } const antes=num(m.ahorrado); m.ahorrado=antes+aporte; saveExtras(); const logro=num(m.meta)>0&&antes<num(m.meta)&&m.ahorrado>=num(m.meta); sonar(logro?'logro':'guardar'); toast(logro?'¡Meta cumplida! Sumados '+cf.format(aporte):'Sumados '+cf.format(aporte)); renderPlan(); });
   ap.append(ai,ab);
   c.append(top,track,sum,g,ap); upd(); return c;
 }
