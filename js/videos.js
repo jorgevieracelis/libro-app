@@ -70,7 +70,7 @@ function abrirVideos(){
       sm.append(fl,tx);
       const cj=el('div'); cj.className='vidCaja'; caja=cj;
       const poner=ab=>{ cj.hidden=!ab; cj.style.display=ab?'':'none'; fl.style.transform=ab?'rotate(0deg)':'rotate(-90deg)'; sm.setAttribute('aria-expanded',String(ab)); };
-      poner(nb===0);
+      poner(typeof plgModo==='function'&&plgModo()==='recuadros');   /* plegados al abrir; abiertos si elegiste «Recuadros fijos» en Opciones */
       sm.addEventListener('click',()=>poner(cj.hidden));
       marco.append(sm,cj); body.append(marco);
     }

@@ -2,8 +2,11 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.27.0';
+const APP_VERSION='2.27.1';
 const NOVEDADES=[
+ {v:'2.27.1', fecha:'6 dic 2026', items:[
+  'Videos de ayuda: los tres bloques ahora aparecen plegados (cerrados) al abrir, y se abren o se cierran al tocar su flecha. Si en Opciones elegiste «Recuadros fijos», aparecen abiertos'
+ ]},
  {v:'2.27.0', fecha:'6 dic 2026', items:[
   'Herramientas: nueva «Planificación de eventos y fiestas» (cumpleaños, Navidad, Año Nuevo, aniversario y más): presupuesto con gasto estimado y real, invitados con confirmación, tareas con fecha y anotaciones, y un resumen con lo que te queda y el costo por persona. Hay un video nuevo que lo explica (bloque Herramientas, ahora con 6 videos)',
   'Videos de ayuda: ahora los bloques (La app paso a paso, Herramientas y Asistentes) se abren y se cierran de verdad al tocar la flecha, también en teléfonos más viejos'
