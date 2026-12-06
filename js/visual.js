@@ -149,6 +149,7 @@ function animarVista(id){
   const v=document.getElementById('view-'+id); if(!v) return;
   v.classList.remove('vistaNueva'); void v.offsetWidth; v.classList.add('vistaNueva');
   setTimeout(()=>v.classList.remove('vistaNueva'),900);
+  if(typeof animContar==='function') animContar(v);
 }
 
 try{ localStorage.removeItem('lfh.idioma'); }catch(e){}   /* el inglés se quitó: se limpia lo que haya quedado guardado */

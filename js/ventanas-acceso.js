@@ -2,8 +2,11 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.28.1';
+const APP_VERSION='2.29.0';
 const NOVEDADES=[
+ {v:'2.29.0', fecha:'6 dic 2026', items:[
+  'Animaciones suaves y cortas: los montos del Resumen cuentan hasta su valor al abrir la pestaña, el ✓ de pago da un saltito y al cumplir una meta aparece un confeti de un segundo. Se apagan en Más → Opciones → Animaciones (y solas si el teléfono tiene «reducir animaciones»)'
+ ]},
  {v:'2.28.1', fecha:'6 dic 2026', items:[
   'Arreglo: la tarjeta «Sonido y vibración» no aparecía en Más → Opciones (quedaba escondida en otra pantalla). Ahora está en Opciones, entre Apariencia y Moneda, para activar o apagar los sonidos y la vibración'
  ]},

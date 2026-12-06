@@ -482,6 +482,9 @@ input.mid{text-align:center}
 }
 .pay:hover{opacity:.85}
 .pay.paid{border-color:var(--pos); color:#fff; background:var(--pos)}
+.pay.popit{animation:payPop .28s ease-out}
+@keyframes payPop{0%{transform:scale(.6)} 55%{transform:scale(1.28)} 100%{transform:scale(1)}}
+.sin-anim *,.sin-anim *::before,.sin-anim *::after{animation:none!important; transition:none!important}
 .c-p{display:flex; align-items:center; justify-content:center}
 .pie-wrap{display:flex; gap:20px; align-items:center; flex-wrap:wrap; margin-top:8px}
 .pie-svg{width:180px; height:180px; flex:0 0 auto}
@@ -1240,6 +1243,7 @@ const FB=new URL('vendor/firebase/',document.baseURI).href;
 <script src="js/comprobantes.js"></script>
 <script src="js/eventos.js"></script>
 <script src="js/sonidos.js"></script>
+<script src="js/animaciones.js"></script>
 <script src="js/facturas.js"></script>
 <script src="js/visual.js"></script>
 <script src="js/plegables.js"></script>

@@ -33,6 +33,7 @@ const SON_DEF={
 };
 function sonar(k){
   const d=SON_DEF[k]; if(!d) return;
+  if(k==='logro'&&typeof animConfeti==='function'){ try{ animConfeti(); }catch(e){} }
   try{
     if(sonOn()){ const c=sonAc(); if(c) d.f(c); }
     if(vibOn()&&navigator.vibrate) navigator.vibrate(d.vib);
