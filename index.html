@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f2a52">
-<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>Libro de Finanzas</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
@@ -653,15 +653,15 @@ body.modalOpen{overflow:hidden}
   .pie-svg{width:140px; height:140px}
 }
 
-/* Tipografía: Plus Jakarta Sans (licencia SIL OFL, guardada en fonts/; funciona sin internet) */
-@font-face{font-family:"Plus Jakarta Sans"; src:url("fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); font-weight:200 800; font-style:normal; font-display:swap}
+/* Tipografía: Manrope (licencia SIL OFL, guardada en fonts/; funciona sin internet) */
+@font-face{font-family:"Manrope"; src:url("fonts/manrope-latin-wght-normal.woff2") format("woff2"); font-weight:200 800; font-style:normal; font-display:swap}
 /* =====================================================================
    REDISEÑO 1.5 — estilo moderno (tipografía, tarjetas, resumen con anillo,
    barra de navegación inferior y encabezado compacto en el teléfono).
    Va al final a propósito: ajusta lo anterior sin cambiar cómo funciona la app.
    ===================================================================== */
 :root{
-  --font:"Plus Jakarta Sans","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font:"Manrope","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
   --r:18px; --r-sm:12px;
   --hero1:#1d4486; --hero2:#0d2650; --ring:#f28c28; --ringBg:rgba(255,255,255,.18);
   --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
@@ -874,7 +874,7 @@ body.modalOpen #fabRapido{display:none}
   .tbl th,.tbl td{font-size:11px; padding:8px 2px}
   .tbl th{font-size:9.5px}
   .tbl td:first-child,.tbl th:first-child{min-width:62px}
-  .card{padding:14px 12px 12px}
+  .card{padding:14px 12px 12px; --cpx:12px; --cpt:14px}
   .hero{padding:16px 14px; gap:12px} .ringBox{width:92px; height:92px} .ringTxt b{font-size:18px}
   .hchip{padding:0}
 }
@@ -1050,6 +1050,18 @@ body.lgOn #login .loginbox .small a:not(.link){color:#ffc88a}
 }
 /* «Corresponde a» de los ingresos: no se muestra en las líneas vacías */
 .row.blank>.corr{display:none}
+/* ---- Cuadros desplegables modernos (v2.30.0): cabecera de color + tarjetas flotantes ----
+   La cabecera toma el color del tema que el usuario elige en Más → Opciones → Apariencia. */
+.card{--cpx:16px; --cpt:16px; --hdA:var(--hero2); --hdB:var(--hero1)}
+body.plgOn .card.plg:not(.plg-cerrado){background:color-mix(in srgb,var(--soft) 55%,var(--card))}
+body.plgOn .card.plg:not(.plg-cerrado) > header{margin:calc(var(--cpt)*-1) calc(var(--cpx)*-1) 10px; padding:14px var(--cpx); border-radius:var(--r) var(--r) 0 0; align-items:center; background:linear-gradient(120deg,var(--hdA),var(--hdB)); color:#fff}
+body.plgOn .card.plg:not(.plg-cerrado) > header h2,body.plgOn .card.plg:not(.plg-cerrado) > header .tot{color:#fff}
+body.plgOn .card.plg:not(.plg-cerrado) > header .plgBtn{color:#fff}
+body.plgOn .card.plg:not(.plg-cerrado) > header:active h2{color:#fff}
+body.plgOn .card.plg:not(.plg-cerrado) > header:active .plgBtn{background:rgba(255,255,255,.22); color:#fff}
+body.plgOn .card.plg > header,body.plgOn .card.plg-cerrado > header{transition:background .25s}
+body.plgOn .card.plg:not(.plg-cerrado)[data-sec] .list > .row:not(.blank),body.plgOn .card.plg:not(.plg-cerrado) .tcRO{background:var(--card); border:1px solid color-mix(in srgb,var(--line) 70%,transparent); border-radius:14px; box-shadow:0 2px 8px rgba(15,42,82,.12); margin:6px 0; padding:8px 10px}
+body.plgOn .card.plg:not(.plg-cerrado)[data-sec] .list > .row.blank{padding:6px 10px}
 </style>
 </head>
 <body>

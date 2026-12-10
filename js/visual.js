@@ -163,6 +163,7 @@ function aparienciaAplicar(t,a){
   if(t==='claro') r.setAttribute('data-theme','light'); else if(t==='oscuro') r.setAttribute('data-theme','dark'); else r.removeAttribute('data-theme');
   if(a&&a!=='clasico') r.setAttribute('data-acento',a); else r.removeAttribute('data-acento');
 }
+
 function aparienciaGuardar(t,a){ try{ localStorage.setItem('lfh.tema',t); localStorage.setItem('lfh.acento',a); }catch(e){} aparienciaAplicar(t,a); }
 function buildApariencia(){
   const c=el('section','card'); c.id='aparienciaCard'; c.style.marginTop='16px';

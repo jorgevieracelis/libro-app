@@ -2,8 +2,12 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.29.0';
+const APP_VERSION='2.30.0';
 const NOVEDADES=[
+ {v:'2.30.0', fecha:'10 dic 2026', items:[
+  'Cuadros desplegables más modernos: al abrirse, la cabecera se tiñe con el color del tema que elijas en Más → Opciones → Apariencia y cada línea se ve como una tarjeta flotante',
+  'Nueva tipografía Manrope, guardada dentro de la app (funciona sin internet)'
+ ]},
  {v:'2.29.0', fecha:'6 dic 2026', items:[
   'Animaciones suaves y cortas: los montos del Resumen cuentan hasta su valor al abrir la pestaña, el ✓ de pago da un saltito y al cumplir una meta aparece un confeti de un segundo. Se apagan en Más → Opciones → Animaciones (y solas si el teléfono tiene «reducir animaciones»)'
  ]},
