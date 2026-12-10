@@ -2,8 +2,11 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.30.1';
+const APP_VERSION='2.30.2';
 const NOVEDADES=[
+ {v:'2.30.2', fecha:'10 dic 2026', items:[
+  'Sonidos arreglados: ahora la app despierta el audio del teléfono con tu primer toque y los sonidos suenan más fuerte. El botón «Probar los sonidos» te avisa si algo lo impide (por ejemplo, el volumen de multimedia en cero o el modo silencio)'
+ ]},
  {v:'2.30.1', fecha:'10 dic 2026', items:[
   'Cuadros más limpios y modernos en toda la app (Libro, Compras, Calendario, Metas, Asistentes y Herramientas): la cabecera toma el color de tu tema y, debajo, las líneas se separan solo con rayas finas, sin cajas ni cambios de color de fondo. En el tema oscuro la cabecera se ve más clara'
  ]},

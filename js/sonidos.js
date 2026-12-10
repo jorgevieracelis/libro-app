@@ -8,7 +8,7 @@ const sonOn=()=>{ try{ return localStorage.getItem(SON_K)!=='0'; }catch(e){ retu
 const vibOn=()=>{ try{ return localStorage.getItem(VIB_K)!=='0'; }catch(e){ return true; } };
 function sonGuardar(k,v){ try{ localStorage.setItem(k,v?'1':'0'); }catch(e){} }
 let sonCtx=null; const sonLogros=new Set();   /* metas que ya celebraron en esta sesión (para no repetir el sonido) */
-const SON_VOL=0.275;
+const SON_VOL=0.5;   /* v2.30.2: subido (0.275 casi no se oía en el parlante del teléfono) */
 function sonAc(){
   const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
   if(!sonCtx){ try{ sonCtx=new C(); }catch(e){ return null; } }
@@ -31,6 +31,13 @@ const SON_DEF={
   logro:{vib:[30,60,30,60,60],f:c=>{ sonNota(c,523,0,0.12,'triangle',0.9); sonNota(c,659,0.12,0.12,'triangle',0.9); sonNota(c,784,0.24,0.12,'triangle',0.9); sonNota(c,1047,0.36,0.45,'triangle',1); }},   /* Fanfarria corta */
   aviso:{vib:[40,50,40],f:c=>{ sonNota(c,523,0,0.16,'sine',0.9); sonNota(c,392,0.17,0.24,'sine',0.9); }}    /* Doble tono grave */
 };
+/* v2.30.2: el navegador del teléfono (y el WebView de la APK) deja el audio dormido hasta un toque.
+   Lo despertamos en el primer toque de cualquier parte de la app, con un silencio de 1 muestra. */
+function sonDespertar(){
+  const c=sonAc(); if(!c) return;
+  try{ const b=c.createBuffer(1,1,22050), s=c.createBufferSource(); s.buffer=b; s.connect(c.destination); s.start(0); }catch(e){}
+}
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ if(sonOn()&&(!sonCtx||sonCtx.state!=='running')) sonDespertar(); },{passive:true,capture:true}));
 function sonar(k){
   const d=SON_DEF[k]; if(!d) return;
   if(k==='logro'&&typeof animConfeti==='function'){ try{ animConfeti(); }catch(e){} }
@@ -52,7 +59,7 @@ function buildSonidos(){
   };
   c.append(fila('Sonidos',SON_K,sonOn),fila('Vibración',VIB_K,vibOn));
   const b=el('button','btn'); b.type='button'; b.textContent='Probar los sonidos'; b.style.cssText='margin:8px 4px 0; min-height:44px';
-  b.addEventListener('click',()=>{ const lista=['check','uncheck','guardar','aviso','logro']; lista.forEach((k,i)=>setTimeout(()=>sonar(k),i*900)); });
+  b.addEventListener('click',()=>{ sonDespertar(); const c0=sonAc(); toast(!sonOn()?'Los sonidos están apagados (casilla de arriba)':(!c0?'Este teléfono no permite audio en la app':'Sonando… si no oyes nada, sube el volumen de MULTIMEDIA (no el del timbre) y quita el modo silencio')); const lista=['check','uncheck','guardar','aviso','logro']; lista.forEach((k,i)=>setTimeout(()=>sonar(k),i*900)); });
   c.append(b);
   return c;
 }
