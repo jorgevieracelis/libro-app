@@ -2,8 +2,12 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.30.2';
+const APP_VERSION='2.30.3';
 const NOVEDADES=[
+ {v:'2.30.3', fecha:'10 dic 2026', items:[
+  'Versión de computador más cómoda: botón «＋ Agregar» arriba (ya no tapa nada), cuatro cifras más en la tarjeta de balance del Resumen, una sola fila vacía por lista, encabezados de tabla suaves, filas que se iluminan al pasar el mouse y cabecera más oscura en el tema oscuro',
+  'Atajos de teclado en el computador: N abre la compra rápida; 1, 2, 3 y 4 van a Resumen, Libro, Compras y Calendario (no actúan mientras escribes)'
+ ]},
  {v:'2.30.2', fecha:'10 dic 2026', items:[
   'Sonidos arreglados: ahora la app despierta el audio del teléfono con tu primer toque y los sonidos suenan más fuerte. El botón «Probar los sonidos» te avisa si algo lo impide (por ejemplo, el volumen de multimedia en cero o el modo silencio)'
  ]},

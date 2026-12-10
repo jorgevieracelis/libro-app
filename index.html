@@ -1070,6 +1070,26 @@ body.plgOn details.calcCard[open] > summary h2,body.plgOn details.calcCard[open]
 /* Tema oscuro: la cabecera se aclara un poco con el color del tema para que se note sobre el fondo oscuro */
 :root[data-theme="dark"] .card,:root[data-theme="dark"] details.calcCard{--hdA:color-mix(in srgb,var(--accent) 26%,var(--hero2)); --hdB:color-mix(in srgb,var(--accent) 42%,var(--hero1))}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card,:root:not([data-theme="light"]) details.calcCard{--hdA:color-mix(in srgb,var(--accent) 26%,var(--hero2)); --hdB:color-mix(in srgb,var(--accent) 42%,var(--hero1))}}
+/* ---- v2.30.3 ESCRITORIO: botón Agregar arriba, panel en el balance, menos filas vacías, tablas suaves, hover ---- */
+#topAgregar{display:none}
+.heroSide{display:none}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  #fabRapido{display:none!important}
+  #topAgregar{display:inline-flex; align-items:center; gap:6px; font-weight:700}
+  #topAgregar .ico{width:18px; height:18px}
+  .hero{grid-template-columns:auto 1fr auto}
+  .heroSide{display:grid; grid-template-columns:repeat(2,minmax(150px,1fr)); gap:10px; align-self:stretch; align-content:center; min-width:340px}
+  .heroSide .hs{background:rgba(255,255,255,.11); border:1px solid rgba(255,255,255,.16); border-radius:14px; padding:10px 14px}
+  .heroSide .hs span{display:block; font-size:12px; opacity:.82}
+  .heroSide .hs b{display:block; font-size:19px; font-weight:800; margin-top:2px; letter-spacing:-.01em}
+  .row.blank ~ .row.blank, .tcItem.blank ~ .tcItem.blank, .crow.blank ~ .crow.blank{display:none}
+  :root:not(#x) .head{background:var(--soft); color:var(--muted); font-weight:700}
+  body.plgOn .card.plg:not(.plg-cerrado) .list > .row:not(.blank):hover, body.plgOn .card.plg:not(.plg-cerrado) .crow:hover, body.plgOn .card.plg:not(.plg-cerrado) .notaRow:hover, body.plgOn .card.plg:not(.plg-cerrado) .tcItem:not(.blank):hover{background:var(--chip)!important}
+  :root[data-theme="dark"]:not(#x) .card, :root[data-theme="dark"]:not(#x) details.calcCard{--hdA:color-mix(in srgb,var(--accent) 13%,var(--hero2)); --hdB:color-mix(in srgb,var(--accent) 24%,var(--hero1))}
+}
+@media (min-width:900px) and (hover:hover) and (pointer:fine) and (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]):not(#x) .card, :root:not([data-theme="light"]):not(#x) details.calcCard{--hdA:color-mix(in srgb,var(--accent) 13%,var(--hero2)); --hdB:color-mix(in srgb,var(--accent) 24%,var(--hero1))}
+}
 </style>
 </head>
 <body>
@@ -1085,6 +1105,7 @@ body.plgOn details.calcCard[open] > summary h2,body.plgOn details.calcCard[open]
     <div class="secTit" id="secTit" aria-live="polite"></div>
     <div class="controls" id="controls" hidden>
       <select id="mes" aria-label="Mes"></select>
+      <button class="btn primary" id="topAgregar" type="button" title="Compra rápida (tecla N)" aria-label="Agregar compra rápida"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Agregar</span></button>
       <button class="btn" id="nuevoMes" type="button" title="Crear un mes nuevo" aria-label="Nuevo mes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Nuevo mes</span></button>
       <button class="btn primary" id="installBtn" type="button" hidden>⬇ Instalar app</button>
       <span class="pill" id="status" role="status"></span>

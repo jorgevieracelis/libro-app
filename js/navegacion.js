@@ -249,7 +249,17 @@ function compraRapida(){
   ]);
   setTimeout(()=>iN.focus(),50);
 }
-(function(){ const b=document.getElementById('fabRapido'); if(b) b.addEventListener('click',compraRapida); })();
+(function(){ const b=document.getElementById('fabRapido'); if(b) b.addEventListener('click',compraRapida); const t=document.getElementById('topAgregar'); if(t) t.addEventListener('click',compraRapida); })();
+/* v2.30.3 Atajos en escritorio: N = compra rápida; 1 a 4 = Resumen, Libro, Compras, Calendario. No actúan si estás escribiendo o hay una ventana abierta. */
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey) return;
+  const t=e.target; if(t&&(/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)||t.isContentEditable)) return;
+  if(document.body.classList.contains('modalOpen')) return;
+  const sb=document.getElementById('sidebar'); if(!sb||sb.hidden||!cur) return;
+  const k=e.key.toLowerCase();
+  if(k==='n'){ e.preventDefault(); compraRapida(); return; }
+  if(k>='1'&&k<='4'){ const its=sb.querySelectorAll('.sbIt'); const b=its[Number(k)-1]; if(b){ e.preventDefault(); b.click(); } }
+});
 
 /* ---------- Tirar para actualizar (app de Android y app instalada): deslizar hacia abajo desde arriba recarga la app ---------- */
 (function(){
