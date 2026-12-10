@@ -71,6 +71,8 @@ function escComandos(){
   const L=[];
   nav.forEach(([k,n])=>L.push({t:'Ir a',n,run:()=>{ tab=k; showTab(); window.scrollTo(0,0); }}));
   if(QS.length>1){ QS.forEach(q=>{ L.push({t:'Ir a',n:'Libro · '+qname(q),run:()=>{ tab=q; showTab(); window.scrollTo(0,0); }}); L.push({t:'Ir a',n:'Compras · '+qname(q),run:()=>{ tab='c'+q.slice(1); showTab(); window.scrollTo(0,0); }}); }); }
+  L.push({t:'Acción',n:'Crear el mes siguiente igual a este',k:'',run:()=>{ if(typeof nextMonthId!=='function') return; const id=nextMonthId(); if(months[id]){ toast(monthLabel(id)+' ya existe'); return; } createMonth(id,{plat:true,ing:true,ingVar:false,egr:true,egrVar:false}); toast(monthLabel(id)+' creado'); }});
+  [['planilla','Planilla del año'],['anual','Reporte anual'],['banco','Conciliar con el banco'],['panel','Panel a tu gusto (ordenar el Resumen)'],['carpeta','Respaldo en carpeta']].forEach(([k,n])=>L.push({t:'Ir a',n:n,k:'',run:()=>{ kitSel=k; tab='kit'; showTab(); renderKit(); window.scrollTo(0,0); }}));
   L.push({t:'Ayuda',n:'Guía de atajos del computador',k:'?',run:()=>{ tab='opc'; showTab(); window.scrollTo(0,0); setTimeout(()=>document.getElementById('atajosCard')?.scrollIntoView({block:'start'}),80); }});
   L.push({t:'Acción',n:'Agregar compra rápida',k:'N',run:()=>compraRapida()});
   L.push({t:'Acción',n:'Ir a una fecha del calendario',k:'G',run:()=>setTimeout(escIrAFecha,50)});

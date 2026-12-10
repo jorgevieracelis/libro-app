@@ -6,8 +6,8 @@
 //
 // Si alguna vez hacés un cambio grande y querés forzar que todos bajen la
 // versión nueva, cambiá el número de CACHE_NAME (ej: 'lfh-shell-v13').
-const CACHE_NAME = 'lfh-shell-v108';
-const SHELL = ['./', './index.html', './firebase-config.js', './js/datos.js', './js/guardado.js', './js/cifrado.js', './js/cifrado-pantallas.js', './js/consejos.js', './js/vistas.js', './js/compras-calendario.js', './js/plan.js', './js/comparativas.js', './js/precios.js', './js/premium.js', './js/escritorio.js', './js/escritorio-plus.js', './js/navegacion.js', './js/respaldo.js', './js/calculadoras.js', './js/eventos.js', './js/sonidos.js', './js/animaciones.js', './js/comprobantes.js', './js/facturas.js', './js/visual.js', './js/plegables.js', './js/asistentes-calculo.js', './js/asistentes.js', './js/videos.js', './js/ventanas-acceso.js', './js/bienvenida.js', './js/seguridad.js', './js/arranque.js', './privacidad.html', './eliminar-cuenta.html', './manifest.json', './fonts/manrope-latin-wght-normal.woff2', './vendor/html2canvas.min.js', './vendor/jspdf.umd.min.js', './vendor/xlsx.full.min.js', './vendor/firebase/firebase-app.js', './vendor/firebase/firebase-auth.js', './vendor/firebase/firebase-firestore.js', './vendor/firebase/firebase-app-check.js', './guia-libro-de-finanzas.pdf', './icon-192.png', './icon-512.png', './icon-maskable.png'];
+const CACHE_NAME = 'lfh-shell-v109';
+const SHELL = ['./', './index.html', './firebase-config.js', './js/datos.js', './js/guardado.js', './js/cifrado.js', './js/cifrado-pantallas.js', './js/consejos.js', './js/vistas.js', './js/compras-calendario.js', './js/plan.js', './js/comparativas.js', './js/precios.js', './js/premium.js', './js/escritorio.js', './js/escritorio-plus.js', './js/herramientas-plus.js', './vendor/jsqr/jsQR.js', './js/navegacion.js', './js/respaldo.js', './js/calculadoras.js', './js/eventos.js', './js/sonidos.js', './js/animaciones.js', './js/comprobantes.js', './js/facturas.js', './js/visual.js', './js/plegables.js', './js/asistentes-calculo.js', './js/asistentes.js', './js/videos.js', './js/ventanas-acceso.js', './js/bienvenida.js', './js/seguridad.js', './js/arranque.js', './privacidad.html', './eliminar-cuenta.html', './manifest.json', './fonts/manrope-latin-wght-normal.woff2', './vendor/html2canvas.min.js', './vendor/jspdf.umd.min.js', './vendor/xlsx.full.min.js', './vendor/firebase/firebase-app.js', './vendor/firebase/firebase-auth.js', './vendor/firebase/firebase-firestore.js', './vendor/firebase/firebase-app-check.js', './guia-libro-de-finanzas.pdf', './icon-192.png', './icon-512.png', './icon-maskable.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -25,6 +25,19 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const req = event.request;
+  // «Compartir» hacia la app (manifest share_target): guarda el archivo o texto compartido y abre la app para que lo lea.
+  if (req.method === 'POST' && new URL(req.url).pathname.endsWith('/compartir')) {
+    event.respondWith((async () => {
+      try {
+        const fd = await req.formData(); const c = await caches.open('lfh-compartido');
+        const f = fd.get('archivo');
+        if (f && typeof f === 'object' && f.size) await c.put('archivo', new Response(f, { headers: { 'X-Name': f.name || 'compartido', 'Content-Type': f.type || 'application/octet-stream' } }));
+        else { const t = [fd.get('title'), fd.get('text'), fd.get('url')].filter(Boolean).join(' '); if (t) await c.put('texto', new Response(t)); }
+      } catch (e) {}
+      return Response.redirect(new URL('./?compartido=1', self.registration.scope).href, 303);
+    })());
+    return;
+  }
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Firebase/CDN: sin intervenir

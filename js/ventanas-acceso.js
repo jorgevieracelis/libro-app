@@ -2,8 +2,13 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.31.0';
+const APP_VERSION='2.32.0';
 const NOVEDADES=[
+ {v:'2.32.0', fecha:'11 dic 2026', items:[
+  'Asistentes nuevos para todos: Simulador de deudas (¿y si pago más cada mes?), Pesos de hoy (tus gastos con la inflación), Calendario de la tarjeta (cuotas, cierre y vencimiento), Gastos grandes y aguinaldo, Hogar compartido (quién cargó cada gasto) y Avisos de vencimientos',
+  'Celular: en la compra rápida (＋) ahora puedes escanear el QR de una factura electrónica o decir el gasto con la voz («gasté cuatro mil quinientos en la farmacia»). Si instalaste la app desde Chrome, también aparece en el menú «Compartir» y tiene accesos directos al mantener pulsado el ícono',
+  'Computador: Planilla del año (los 12 meses en una tabla), Reporte anual para imprimir o guardar en PDF, Conciliar con el banco (extracto CSV o Excel), Plantilla de mes, Panel a tu gusto para ordenar el Resumen y Respaldo diario en una carpeta (por ejemplo la de Google Drive o OneDrive)'
+ ]},
  {v:'2.31.0', fecha:'10 dic 2026', items:[
   'Computador: Ctrl+K abre un buscador para ir a cualquier pantalla, ejecutar acciones o encontrar un gasto en todos tus meses. G va a una fecha del calendario y Ctrl+Z deshace el último cambio',
   'Computador: en el Libro, Enter y las flechas te mueven entre líneas; clic derecho en una línea (detalle, pagado, duplicar, eliminar); Ctrl o Mayús + clic selecciona varias y la barra de abajo suma y promedia; Alt + clic abre el panel con su historial y nota',

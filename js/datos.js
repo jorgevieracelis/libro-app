@@ -111,6 +111,7 @@ const blank=sec=>{
 const isBlank=(r,sec)=>!String(r.n||'').trim() && r.m==null;
 function normRow(r,sec){
   const o={id:String(r.id||uid()), n:capIni(r.n), m:(typeof r.m==='number'&&isFinite(r.m))?r.m:null};
+  if(typeof r.by==='string'&&r.by.trim()&&(sec==='ingresos'||sec==='ingresosVar'||sec==='egresos'||sec==='anticipados')) o.by=r.by.trim().slice(0,14);   /* quién cargó la línea (Asistentes → Hogar compartido) */
   if(sec==='plataformas'){ o.r=r.r!==false; o.pagado=r.pagado===true; }
   if(sec==='egresos'||sec==='anticipados'){ o.cat=normCat(r.cat); o.pagado=r.pagado===true; }
   if(sec==='ingresos'||sec==='ingresosVar'){ if(typeof r.corr==='string'&&MES_RE.test(r.corr)) o.corr=r.corr; }   /* «Corresponde a»: mes al que pertenece el cobro (solo una etiqueta; no mueve el dinero de mes) */
