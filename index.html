@@ -1053,15 +1053,23 @@ body.lgOn #login .loginbox .small a:not(.link){color:#ffc88a}
 /* ---- Cuadros desplegables modernos (v2.30.0): cabecera de color + tarjetas flotantes ----
    La cabecera toma el color del tema que el usuario elige en Más → Opciones → Apariencia. */
 .card{--cpx:16px; --cpt:16px; --hdA:var(--hero2); --hdB:var(--hero1)}
-body.plgOn .card.plg:not(.plg-cerrado){background:color-mix(in srgb,var(--soft) 55%,var(--card))}
+body.plgOn .card.plg:not(.plg-cerrado){box-shadow:none; border:1px solid var(--line)}
 body.plgOn .card.plg:not(.plg-cerrado) > header{margin:calc(var(--cpt)*-1) calc(var(--cpx)*-1) 10px; padding:14px var(--cpx); border-radius:var(--r) var(--r) 0 0; align-items:center; background:linear-gradient(120deg,var(--hdA),var(--hdB)); color:#fff}
 body.plgOn .card.plg:not(.plg-cerrado) > header h2,body.plgOn .card.plg:not(.plg-cerrado) > header .tot{color:#fff}
 body.plgOn .card.plg:not(.plg-cerrado) > header .plgBtn{color:#fff}
 body.plgOn .card.plg:not(.plg-cerrado) > header:active h2{color:#fff}
 body.plgOn .card.plg:not(.plg-cerrado) > header:active .plgBtn{background:rgba(255,255,255,.22); color:#fff}
 body.plgOn .card.plg > header,body.plgOn .card.plg-cerrado > header{transition:background .25s}
-body.plgOn .card.plg:not(.plg-cerrado)[data-sec] .list > .row:not(.blank),body.plgOn .card.plg:not(.plg-cerrado) .tcRO{background:var(--card); border:1px solid color-mix(in srgb,var(--line) 70%,transparent); border-radius:14px; box-shadow:0 2px 8px rgba(15,42,82,.12); margin:6px 0; padding:8px 10px}
-body.plgOn .card.plg:not(.plg-cerrado)[data-sec] .list > .row.blank{padding:6px 10px}
+body.plgOn .card.plg:not(.plg-cerrado)[data-sec] .list > .row:not(.blank),body.plgOn .card.plg:not(.plg-cerrado) .list > .row.auto,body.plgOn .card.plg:not(.plg-cerrado) .tcRO,body.plgOn .card.plg:not(.plg-cerrado) .crow,body.plgOn .card.plg:not(.plg-cerrado) .tcItem:not(.blank),body.plgOn .card.plg:not(.plg-cerrado) .notaRow,body.plgOn .card.plg:not(.plg-cerrado) .planItem{background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0; box-shadow:none; margin:0; padding:8px 2px}
+body.plgOn .card.plg:not(.plg-cerrado)[data-sec] .list > .row.blank{padding:6px 2px}
+/* v2.30.1: el mismo formato en TODA la app (Compras, Calendario, Metas, Asistentes, Herramientas, etc.) */
+body.plgOn .card.plg:not(.plg-cerrado) .chead{padding:8px 2px 4px}
+body.plgOn details.calcCard[open]{box-shadow:none; border:1px solid var(--line)}
+body.plgOn details.calcCard[open] > summary{margin:calc(var(--cpt)*-1) calc(var(--cpx)*-1) 10px; padding:14px var(--cpx); border-radius:var(--r) var(--r) 0 0; background:linear-gradient(120deg,var(--hdA),var(--hdB)); color:#fff}
+body.plgOn details.calcCard[open] > summary h2,body.plgOn details.calcCard[open] > summary span{color:#fff !important}
+/* Tema oscuro: la cabecera se aclara un poco con el color del tema para que se note sobre el fondo oscuro */
+:root[data-theme="dark"] .card,:root[data-theme="dark"] details.calcCard{--hdA:color-mix(in srgb,var(--accent) 26%,var(--hero2)); --hdB:color-mix(in srgb,var(--accent) 42%,var(--hero1))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card,:root:not([data-theme="light"]) details.calcCard{--hdA:color-mix(in srgb,var(--accent) 26%,var(--hero2)); --hdB:color-mix(in srgb,var(--accent) 42%,var(--hero1))}}
 </style>
 </head>
 <body>

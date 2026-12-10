@@ -603,7 +603,7 @@ function renderKit(){
   const t=KIT.find(x=>x.k===kitSel);
   if(!t){
     const c=kitSec(v,'Siete ayudas para decidir mejor con tu dinero. Se calculan con lo que ya cargaste en el libro y solo guardan lo mínimo, siempre cifrado dentro de tu hogar.',true);
-    const h=el('h2'); h.textContent='Asistentes'; c.prepend(h);
+    const h=el('h2'); h.textContent='Asistentes'; const hd=el('header'); hd.append(h); c.prepend(hd);
     const g=el('div','kitGrid');
     KIT.forEach(x=>{
       const b=el('button','kitTile'); b.type='button'; b.dataset.k=x.k;

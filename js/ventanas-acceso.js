@@ -2,8 +2,11 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.30.0';
+const APP_VERSION='2.30.1';
 const NOVEDADES=[
+ {v:'2.30.1', fecha:'10 dic 2026', items:[
+  'Cuadros más limpios y modernos en toda la app (Libro, Compras, Calendario, Metas, Asistentes y Herramientas): la cabecera toma el color de tu tema y, debajo, las líneas se separan solo con rayas finas, sin cajas ni cambios de color de fondo. En el tema oscuro la cabecera se ve más clara'
+ ]},
  {v:'2.30.0', fecha:'10 dic 2026', items:[
   'Cuadros desplegables más modernos: al abrirse, la cabecera se tiñe con el color del tema que elijas en Más → Opciones → Apariencia y cada línea se ve como una tarjeta flotante',
   'Nueva tipografía Manrope, guardada dentro de la app (funciona sin internet)'
