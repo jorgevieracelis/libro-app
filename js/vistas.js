@@ -37,6 +37,9 @@ function duplicateRow(q,sec,row){
   toast('Línea duplicada');
 }
 const rowFor=(q,sec,row)=>{
+  const d=rowFor0(q,sec,row); if(d&&d.dataset){ d.dataset.rid=row.id; d.dataset.q=q; d.dataset.sec=sec; } return d;   /* v2.31.0: para clic derecho, panel de detalle y selección en escritorio */
+};
+const rowFor0=(q,sec,row)=>{
   if(sec==='plataformas') return platRow(q,row);
   if(sec==='egresos'||sec==='anticipados') return catRow(q,sec,row);
   if(sec==='retiro') return retiroRow(q,row);
@@ -506,7 +509,7 @@ function buildHerramientas(){
    '<div class="tools" id="toolsExport"></div>'+
    '<p class="small" id="sesion" style="margin-top:14px"></p></section>';
   { const hc=[...v.querySelectorAll('section.card h2')].find(h=>h.textContent==='Herramientas'); if(hc){ hc.closest('section').before(buildCalculadoras()); hc.closest('section').before(buildEventos()); hc.closest('section').before(buildImportarGastos()); }
-    const mo=[...v.querySelectorAll('section.card h2')].find(h=>h.textContent==='Moneda'); if(mo){ mo.closest('section').before(buildApariencia()); mo.closest('section').before(buildSonidos()); mo.closest('section').before(buildAnimaciones()); } }
+    const mo=[...v.querySelectorAll('section.card h2')].find(h=>h.textContent==='Moneda'); if(mo){ mo.closest('section').before(buildApariencia()); mo.closest('section').before(buildSonidos()); mo.closest('section').before(buildAnimaciones()); if(typeof buildAtajos==='function') mo.closest('section').before(buildAtajos()); } }
   { const vc=buildVideosCard(); vc.style.margin='0 0 16px'; v.insertBefore(vc,v.firstChild); const b0=v.children[1]; if(b0&&b0.style) b0.style.marginTop='0'; }
   const searchBox=$('#searchAll',v);
   searchBox.addEventListener('input',()=>renderSearchResults(searchBox.value, $('#searchResults',v)));
@@ -556,7 +559,7 @@ function buildHerramientas(){
   /* Configuración → vista «Opciones» (⚙). Lo que queda en esta vista son las herramientas. */
   const vo=el('div'); vo.id='view-opc'; vo.hidden=true;
   const secDe=t=>{ const h=[...v.querySelectorAll('section.card h2')].find(x=>x.textContent===t); return h?h.closest('section'):null; };
-  ['Tu hogar','Cifrado de datos','Cerrar sesión por inactividad','Apariencia','Sonido y vibración','Animaciones','Moneda','Modalidad de cobro'].forEach(t=>{ const s=secDe(t); if(s){ s.style.marginTop=vo.children.length?'16px':'0'; vo.append(s); } });
+  ['Tu hogar','Cifrado de datos','Cerrar sesión por inactividad','Apariencia','Sonido y vibración','Animaciones','Guía de atajos','Moneda','Modalidad de cobro'].forEach(t=>{ const s=secDe(t); if(s){ s.style.marginTop=vo.children.length?'16px':'0'; vo.append(s); } });
   const cuenta=el('section','card'); cuenta.style.marginTop='16px';
   { const h=el('header'); const t=el('h2'); t.textContent='Tu cuenta'; h.append(t); cuenta.append(h);
     const se=$('#sesion',v); const ts=se.nextSibling, ln=ts&&ts.nextSibling; se.style.marginTop='0';

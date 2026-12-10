@@ -2,8 +2,14 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.30.3';
+const APP_VERSION='2.31.0';
 const NOVEDADES=[
+ {v:'2.31.0', fecha:'10 dic 2026', items:[
+  'Computador: Ctrl+K abre un buscador para ir a cualquier pantalla, ejecutar acciones o encontrar un gasto en todos tus meses. G va a una fecha del calendario y Ctrl+Z deshace el último cambio',
+  'Computador: en el Libro, Enter y las flechas te mueven entre líneas; clic derecho en una línea (detalle, pagado, duplicar, eliminar); Ctrl o Mayús + clic selecciona varias y la barra de abajo suma y promedia; Alt + clic abre el panel con su historial y nota',
+  'Computador: arrastra una foto, PDF, Excel o CSV sobre la app para cargarlo; el Resumen se ve en columnas; el gráfico del año muestra el detalle al pasar el mouse y abre el mes con un clic; puedes exportar el mes a Excel, imprimir y abrir una pantalla en otra ventana. Al volver, la app abre en la última pantalla que usaste',
+  'Computador: nueva «Guía de atajos» en Más → Opciones (solo se ve en el computador; también con la tecla ?) y un video nuevo de atajos en Videos de ayuda'
+ ]},
  {v:'2.30.3', fecha:'10 dic 2026', items:[
   'Versión de computador más cómoda: botón «＋ Agregar» arriba (ya no tapa nada), cuatro cifras más en la tarjeta de balance del Resumen, una sola fila vacía por lista, encabezados de tabla suaves, filas que se iluminan al pasar el mouse y cabecera más oscura en el tema oscuro',
   'Atajos de teclado en el computador: N abre la compra rápida; 1, 2, 3 y 4 van a Resumen, Libro, Compras y Calendario (no actúan mientras escribes)'

@@ -27,14 +27,18 @@ const VIDEOS=[
  {b:2,id:'a4-suscripciones',t:'A4. Suscripciones',d:'Todos los cobros que se repiten, por mes y por año.'},
  {b:2,id:'a5-reporte-mes',t:'A5. Reporte del mes',d:'Tu mes en una página: PDF, imagen o texto para compartir.'},
  {b:2,id:'a6-alertas-gasto',t:'A6. Alertas de gasto',d:'Aviso cuando una categoría se sale de tu promedio.'},
- {b:2,id:'a7-largo-plazo',t:'A7. Largo plazo',d:'Qué pasaría si ahorras cada mes durante 10, 20 o 30 años.'}
+ {b:2,id:'a7-largo-plazo',t:'A7. Largo plazo',d:'Qué pasaría si ahorras cada mes durante 10, 20 o 30 años.'},
+ {b:3,id:'pc-atajos',t:'PC. Atajos del computador',d:'Ctrl+K, teclas rápidas, clic derecho, selección, panel de detalle y arrastrar archivos.'}
 ];
 /* Bloques de la lista: 0 = la app completa (los 13 primeros), 1 = Herramientas, 2 = Asistentes */
 const BLOQUES=[
  {t:'La app paso a paso',d:'13 videos para conocer todo lo que hace la app.'},
  {t:'Herramientas',d:'6 videos: una herramienta por video.'},
- {t:'Asistentes',d:'7 videos: un asistente por video.'}
+ {t:'Asistentes',d:'7 videos: un asistente por video.'},
+ {t:'Computador',d:'1 video: atajos y trucos solo para el computador.'}
 ];
+const esPC=()=>window.matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches;   /* el bloque «Computador» solo se muestra en PC */
+const nVideos=()=>VIDEOS.filter(v=>v.b!==3||esPC()).length;
 const videoUrl=(id,ext)=>new URL('videos/'+id+'.'+ext,document.baseURI).href;
 function verVideo(i){
   const v=VIDEOS[i]; if(!v) return;
@@ -46,7 +50,7 @@ function verVideo(i){
   const n=el('p','hint'); n.textContent='Con voz y subtítulos. Necesitas internet para verlo.';
   body.append(vd,p,n);
   const acc=[{label:'Todos los videos',onClick:()=>{ setTimeout(abrirVideos,0); }}];
-  if(i<VIDEOS.length-1) acc.push({label:'Siguiente ▶',cls:'primary',onClick:()=>{ setTimeout(()=>verVideo(i+1),0); }});
+  if(i<VIDEOS.length-1&&(VIDEOS[i+1].b!==3||esPC())) acc.push({label:'Siguiente ▶',cls:'primary',onClick:()=>{ setTimeout(()=>verVideo(i+1),0); }});
   else acc.push({label:'Cerrar',cls:'primary'});
   modal(v.t,body,acc);
   const h=document.querySelector('#modal-root h3'); if(h) h.setAttribute('data-i18n-skip','');
@@ -54,11 +58,12 @@ function verVideo(i){
 }
 function abrirVideos(){
   const body=el('div'); body.className='masList';
-  const intro=el('p','hint'); intro.textContent='Aprende a usar la app en 26 videos cortos, con voz y subtítulos, en tres bloques que puedes abrir y cerrar con la flecha (cada video pesa unos 2 MB).'; body.append(intro);
+  const intro=el('p','hint'); intro.textContent='Aprende a usar la app en '+nVideos()+' videos cortos, con voz y subtítulos, en tres bloques que puedes abrir y cerrar con la flecha (cada video pesa unos 2 MB).'; body.append(intro);
   /* Un bloque desplegable por grupo, con flecha para abrir y cerrar. Se hace con un botón y una caja que se oculta (no con <details>):
      en algunos teléfonos Android el <details> no oculta los botones de adentro y el bloque quedaba fijo. */
   let bq=-1, caja=null;
   VIDEOS.forEach((v,i)=>{
+    if(v.b===3&&!esPC()) return;
     const nb=v.b||0;
     if(nb!==bq){
       bq=nb;
@@ -86,7 +91,7 @@ function abrirVideos(){
 function buildVideosCard(){
   const c=el('section','card'); c.id='videosCard'; c.style.marginTop='16px';
   const h=el('header'); const t=el('h2'); t.textContent='Videos de ayuda'; h.append(t); c.append(h);
-  const p=el('p','hint'); p.textContent='Aprende a usar la app en 26 videos cortos, con voz y subtítulos. Necesitas internet para verlos.'; c.append(p);
+  const p=el('p','hint'); p.textContent='Aprende a usar la app en '+nVideos()+' videos cortos, con voz y subtítulos. Necesitas internet para verlos.'; c.append(p);
   const tools=el('div','tools'); const b=el('button','btn primary'); b.type='button'; b.textContent='▶ Ver los videos'; b.addEventListener('click',abrirVideos); tools.append(b); c.append(tools);
   return c;
 }

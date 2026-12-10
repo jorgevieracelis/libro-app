@@ -440,6 +440,11 @@ function lineChartSVG(rows,pal,w,h){
     s+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round"'+(k==='balance'?' stroke-dasharray="5 3"':'')+'/>';
     pts.forEach(r=>{ s+='<circle cx="'+X(r.m).toFixed(1)+'" cy="'+Y(r.t[k]).toFixed(1)+'" r="3" fill="'+col+'"><title>'+MESES[r.m-1]+' · '+k+': '+esc(cf.format(r.t[k]))+'</title></circle>'; });
   });
+  if(pal===PAL_APP){   /* v2.31.0 escritorio: zonas por mes con detalle al pasar el mouse y clic para abrir el mes */
+    const sl=W/11;
+    for(let m=1;m<=12;m++){ const r=pts.find(x=>x.m===m); if(!r) continue;
+      s+='<rect data-mes="'+String(m).padStart(2,'0')+'" x="'+(X(m)-sl/2).toFixed(1)+'" y="'+T+'" width="'+sl.toFixed(1)+'" height="'+H+'" fill="transparent" pointer-events="all" data-tip="'+esc('<b>'+MESES[m-1]+'</b><br>Ingresos: '+cf.format(r.t.ingresos)+'<br>Egresos: '+cf.format(r.t.egresos)+'<br>Balance: '+cf.format(r.t.balance)+'<br><small>Clic para abrir este mes</small>')+'"/>'; }
+  }
   return s+'</svg>';
 }
 const PAL_APP={i:'var(--inc)',e:'var(--exp)',b:'var(--pos)',grid:'var(--line)',txt:'var(--ink)'};
