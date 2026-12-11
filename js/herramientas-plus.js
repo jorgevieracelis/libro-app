@@ -606,3 +606,52 @@ if(typeof render==='function'){ const r0=render; render=function(){ const x=r0.a
 if(typeof showTab==='function'){ const s0=showTab; showTab=function(){ const x=s0.apply(this,arguments); try{ hpPanelAplicar(); }catch(e){} return x; }; }
 setTimeout(hpRespaldoAuto,12000);
 setInterval(hpRespaldoAuto,30*60*1000);
+
+/* ======================= QR dentro de fotos y PDF de tickets (2.33.0) ======================= */
+/* Busca el QR de la factura electrónica en una foto (también en tickets largos, por tramos) o en las primeras páginas de un PDF.
+   Si lo encuentra devuelve {m,fecha,cuit,nro}: el monto y la fecha salen exactos, sin leer letras. */
+async function hpQRenLienzo(c){
+  if(window.BarcodeDetector){ try{ const r=await new BarcodeDetector({formats:['qr_code']}).detect(c); for(const x of r){ if(hpParseQR(x.rawValue)) return x.rawValue; } }catch(e){} }
+  if(typeof jsQR==='undefined') await hpScript('vendor/jsqr/jsQR.js');
+  const g=c.getContext('2d',{willReadFrequently:true}); const id=g.getImageData(0,0,c.width,c.height);
+  const r=jsQR(id.data,id.width,id.height,{inversionAttempts:'attemptBoth'}); return r&&hpParseQR(r.data)?r.data:null;
+}
+async function hpQRenImagen(file){
+  const bm=await createImageBitmap(file); const W=bm.width, H=bm.height;
+  const lienzo=(sx,sy,sw,sh,k)=>{ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(sw*k)); c.height=Math.max(1,Math.round(sh*k)); const g=c.getContext('2d',{willReadFrequently:true}); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(bm,sx,sy,sw,sh,0,0,c.width,c.height); return c; };
+  try{
+    /* 1) toda la imagen */
+    let t=await hpQRenLienzo(lienzo(0,0,W,H,Math.min(1,1600/Math.max(W,H))));
+    if(t) return t;
+    /* 2) tramos al tamaño original, de abajo hacia arriba (el QR suele estar al final del ticket) */
+    const k=Math.min(1,1800/W), tr=Math.round(W*1.1);
+    if(H>tr*1.2){
+      const paso=Math.round(tr*0.7); let n=0;
+      for(let y=H-tr;;y-=paso){ const sy=Math.max(0,y); t=await hpQRenLienzo(lienzo(0,sy,W,Math.min(tr,H-sy),k)); if(t) return t; if(sy===0||++n>14) break; }
+    }
+    /* 3) toda la imagen, más grande (QR chico) */
+    if(Math.max(W,H)<2600){ t=await hpQRenLienzo(lienzo(0,0,W,H,Math.min(2,2400/Math.max(W,H)))); if(t) return t; }
+  } finally { if(bm.close) bm.close(); }
+  return null;
+}
+async function hpQRenPDF(file){
+  const lib=await pdfjsCargar();
+  const pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useSystemFonts:false}).promise;
+  for(let n=1;n<=Math.min(pdf.numPages,3);n++){
+    const page=await pdf.getPage(n);
+    for(const esc of [2,3]){
+      const vp=page.getViewport({scale:esc}); const c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+      const g=c.getContext('2d',{willReadFrequently:true}); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height);
+      await page.render({canvasContext:g,viewport:vp}).promise;
+      const t=await hpQRenLienzo(c); if(t) return t;
+    }
+  }
+  return null;
+}
+async function hpQRArchivo(file){
+  try{
+    const esPDF=/pdf$/i.test(file.type||'')||/\.pdf$/i.test(file.name||'');
+    const t=esPDF?await hpQRenPDF(file):await hpQRenImagen(file);
+    return t?hpParseQR(t):null;
+  }catch(e){ return null; }
+}

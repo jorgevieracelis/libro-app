@@ -2,8 +2,12 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.32.1';
+const APP_VERSION='2.33.0';
 const NOVEDADES=[
+ {v:'2.33.0', fecha:'11 dic 2026', items:[
+  'Fotos y PDF de tickets más confiables: al tomar una foto o elegir un archivo, la app busca primero el QR de la factura electrónica (también en tickets largos y en PDF). Si lo encuentra, el monto y la fecha salen exactos',
+  'Si no hay QR, la app lee el texto como antes, pero ahora marca el monto en naranja como «sugerido» y te avisa que lo compares con el ticket. En Compras, el total del QR sirve para comprobar la suma de los productos'
+ ]},
  {v:'2.32.1', fecha:'11 dic 2026', items:[
   'Videos de ayuda nuevos: «H7. QR de facturas y voz», «A8. Simulador de deudas y Pesos de hoy» y «A9. Tarjeta, aguinaldo, hogar y avisos». En el computador, tres más en el bloque Computador: planilla y reporte anual, plantilla y panel, y respaldo en carpeta',
   'La guía en PDF crece a 21 páginas: explica el QR, la voz, compartir hacia la app, los asistentes nuevos y toda la versión de computador con capturas'

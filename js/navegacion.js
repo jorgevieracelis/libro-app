@@ -147,7 +147,7 @@ function compraRapida(){
   const verTxt=el('details','small'); verTxt.hidden=true; const vtS=el('summary'); vtS.textContent='Ver lo que leí del comprobante'; const vtP=el('pre'); vtP.style.cssText='white-space:pre-wrap; margin:4px 0 0; max-height:140px; overflow:auto; font-size:12px'; verTxt.append(vtS,vtP);
   f.append(botonesComp,fiCam,fiArch,estado,verTxt);
   const iN=el('input','txt'); iN.type='text'; iN.placeholder='Ej.: Verdulería'; iN.maxLength=60; iN.autocomplete='off'; iN.setAttribute('aria-label','Concepto');
-  const iM=el('input','txt num'); iM.type='text'; iM.inputMode='decimal'; iM.placeholder='Monto'; iM.autocomplete='off'; iM.setAttribute('aria-label','Monto');
+  const iM=el('input','txt num'); iM.type='text'; iM.inputMode='decimal'; iM.placeholder='Monto'; iM.autocomplete='off'; iM.setAttribute('aria-label','Monto'); iM.addEventListener('input',()=>iM.classList.remove('hpSug'));
   const iF=el('input','txt'); iF.type='date'; iF.setAttribute('aria-label','Fecha');
   iF.value=(cur===currentMonthId())?hoyISO():cur+'-01';
   const sC=catSelect('',()=>{});
@@ -196,17 +196,36 @@ function compraRapida(){
     cam.disabled=true; arch.disabled=true; verTxt.hidden=true;
     estado.textContent='Leyendo el comprobante en tu teléfono… (la primera vez puede tardar un poco)';
     try{
+      /* 1) El QR de la factura (foto o PDF): monto y fecha exactos */
+      estado.textContent='Buscando el QR de la factura…';
+      const qr=(typeof hpQRArchivo==='function')?await hpQRArchivo(file):null;
+      iM.classList.remove('hpSug');
+      if(qr){
+        iM.value=fmtPlano(qr.m);
+        if(qr.fecha){ iF.value=qr.fecha; iF.dispatchEvent(new Event('change')); }
+        opLeida='QR'+qr.cuit+qr.nro;
+        const base='Leí el QR de la factura: '+cf.format(qr.m)+(qr.fecha?' del '+qr.fecha.split('-').reverse().join('/'):'')+' (monto y fecha exactos). ';
+        let dup=comprobanteYaCargado(extras,opLeida)?' ⚠ Esta factura parece ya cargada antes.':'';
+        if(!iN.value.trim()){
+          estado.textContent=base+'Busco el nombre del comercio…';
+          try{ const t2=await leerTicketArchivo(file,m=>{ estado.textContent=base+m; }); const r2=parseComprobante(t2); vtP.textContent=String(t2||'').trim(); verTxt.hidden=!vtP.textContent; if(r2.destino&&!iN.value.trim()) iN.value=capIni(r2.destino); }catch(e){}
+          if(!iN.value.trim()) iN.value='Factura '+qr.nro;
+        }
+        const c=aplicarConocido(); estado.textContent=base+(c&&c.cat?'Ya conozco este comercio: categoría '+c.cat+'.':'Revisa el nombre y elige la categoría.')+dup;
+        cam.disabled=false; arch.disabled=false; fi.value=''; return;
+      }
+      /* 2) Sin QR: se lee el texto, pero el monto queda como «sugerido» */
       const txt=await leerTicketArchivo(file,m=>{ estado.textContent=m; });
       const r=parseComprobante(txt);
       vtP.textContent=String(txt||'').trim(); verTxt.hidden=!vtP.textContent;
       const partes=[];
-      if(r.monto!=null){ iM.value=fmtPlano(r.monto); partes.push(cf.format(r.monto)); }
+      if(r.monto!=null){ iM.value=fmtPlano(r.monto); partes.push(cf.format(r.monto)); iM.classList.add('hpSug'); }
       if(r.destino){ iN.value=capIni(r.destino); partes.push(r.destino); }
       if(r.fecha){ iF.value=r.fecha; iF.dispatchEvent(new Event('change')); partes.push(r.fecha.split('-').reverse().join('/')); }
       opLeida=r.op||'';
-      if(!partes.length){ estado.textContent='No pude leer datos claros en ese archivo. Prueba con una captura de pantalla más nítida, un PDF, o completa a mano.'; }
+      if(!partes.length){ estado.textContent='No encontré el QR ni datos claros. Prueba con una foto de frente donde se vea el QR, un PDF, o completa a mano.'; }
       else {
-        let m='Leí: '+partes.join(' · ')+'. Revisa y confirma.';
+        let m='No encontré el QR, así que leí el texto (puede tener errores): '+partes.join(' · ')+'. '+(r.monto!=null?'Compara el monto con el ticket antes de guardar. ':'Revisa y confirma. ');
         const c=r.destino?aplicarConocido():null;
         if(c&&c.cat) m+=' Ya conozco este comercio: categoría '+c.cat+'.';
         else if(r.destino) m+=' Elige la categoría y la app la recordará para la próxima.';

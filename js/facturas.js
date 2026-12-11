@@ -139,7 +139,7 @@ function revisarTicket(q,res){
   const pintarTotales=()=>{
     const suma=filas.filter(f=>f.on).reduce((s,f)=>s+num(f.m)*f.u,0);
     let t='Suma de lo marcado: '+cf.format(suma)+'.';
-    if(res.total!=null){ const d=Math.round((suma-res.total)*100)/100; t+=' El ticket dice '+cf.format(res.total)+(Math.abs(d)<0.01?' ✓ coincide.':' · diferencia de '+cf.format(Math.abs(d))+': revisa precios, cantidades o renglones que faltan.'); }
+    if(res.total!=null){ const d=Math.round((suma-res.total)*100)/100; t+=(res.totalQR?' El QR del ticket dice ':' El ticket dice ')+cf.format(res.total)+(Math.abs(d)<0.01?' ✓ coincide.':' · diferencia de '+cf.format(Math.abs(d))+': revisa precios, cantidades o renglones que faltan.'); }
     tot.textContent=t;
   };
   filas.forEach(f=>{
@@ -183,6 +183,8 @@ async function cargarTicket(q,file){
     const txt=await leerTicketArchivo(file,t=>{ msg.textContent=t; });
     if(tkCancelado) return;
     const res=parsearTicket(txt);
+    try{ msg.textContent='Buscando el QR del ticket…'; const qr=(typeof hpQRArchivo==='function')?await hpQRArchivo(file):null; if(qr){ res.total=qr.m; res.totalQR=true; } }catch(e){}
+    if(tkCancelado) return;
     closeModal();
     if(!res.renglones.length){
       toast('No pude reconocer productos en ese ticket. Prueba con una foto más nítida y de frente, un PDF, o usa el CSV.');
