@@ -2,8 +2,12 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.32.0';
+const APP_VERSION='2.32.1';
 const NOVEDADES=[
+ {v:'2.32.1', fecha:'11 dic 2026', items:[
+  'Videos de ayuda nuevos: «H7. QR de facturas y voz», «A8. Simulador de deudas y Pesos de hoy» y «A9. Tarjeta, aguinaldo, hogar y avisos». En el computador, tres más en el bloque Computador: planilla y reporte anual, plantilla y panel, y respaldo en carpeta',
+  'La guía en PDF crece a 21 páginas: explica el QR, la voz, compartir hacia la app, los asistentes nuevos y toda la versión de computador con capturas'
+ ]},
  {v:'2.32.0', fecha:'11 dic 2026', items:[
   'Asistentes nuevos para todos: Simulador de deudas (¿y si pago más cada mes?), Pesos de hoy (tus gastos con la inflación), Calendario de la tarjeta (cuotas, cierre y vencimiento), Gastos grandes y aguinaldo, Hogar compartido (quién cargó cada gasto) y Avisos de vencimientos',
   'Celular: en la compra rápida (＋) ahora puedes escanear el QR de una factura electrónica o decir el gasto con la voz («gasté cuatro mil quinientos en la farmacia»). Si instalaste la app desde Chrome, también aparece en el menú «Compartir» y tiene accesos directos al mantener pulsado el ícono',

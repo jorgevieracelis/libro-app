@@ -21,6 +21,7 @@ const VIDEOS=[
  {b:1,id:'h4-comercios-importar',t:'H4. Comercios recordados e importar gastos',d:'Que la app recuerde tus comercios y cargar tu planilla de Excel o CSV.'},
  {b:1,id:'h5-ticket-camara',t:'H5. Cargar un ticket (cámara o archivo)',d:'Tomar foto al ticket, o elegir una foto o factura PDF guardada.'},
  {b:1,id:'h6-eventos',t:'H6. Planificación de eventos y fiestas',d:'Presupuesto, invitados, tareas y notas para un cumpleaños, Navidad o Año Nuevo.'},
+ {b:1,id:'h7-qr-voz',t:'H7. QR de facturas y voz',d:'Escanear el QR de una factura o decir el gasto con la voz, y compartir hacia la app.'},
  {b:2,id:'a1-fondo-emergencia',t:'A1. Fondo de emergencia',d:'Cuántos meses de gastos cubres y cuánto te falta para tu meta.'},
  {b:2,id:'a2-simulador',t:'A2. Simulador: ¿y si gasto menos?',d:'Prueba un recorte y mira cuánto te sobra al mes y al año.'},
  {b:2,id:'a3-gastos-compartidos',t:'A3. Gastos compartidos',d:'Quién pagó, entre quiénes se reparte y quién le debe a quién.'},
@@ -28,14 +29,18 @@ const VIDEOS=[
  {b:2,id:'a5-reporte-mes',t:'A5. Reporte del mes',d:'Tu mes en una página: PDF, imagen o texto para compartir.'},
  {b:2,id:'a6-alertas-gasto',t:'A6. Alertas de gasto',d:'Aviso cuando una categoría se sale de tu promedio.'},
  {b:2,id:'a7-largo-plazo',t:'A7. Largo plazo',d:'Qué pasaría si ahorras cada mes durante 10, 20 o 30 años.'},
- {b:3,id:'pc-atajos',t:'PC. Atajos del computador',d:'Ctrl+K, teclas rápidas, clic derecho, selección, panel de detalle y arrastrar archivos.'}
+ {b:2,id:'a8-deudas-pesos',t:'A8. Simulador de deudas y Pesos de hoy',d:'¿Qué pasa si pago más cada mes? Y tus gastos con la inflación.'},
+ {b:2,id:'a9-tarjeta-aguinaldo',t:'A9. Tarjeta, aguinaldo, hogar y avisos',d:'Cuotas por mes, aguinaldo, quién cargó cada gasto y qué vence pronto.'},
+ {b:3,id:'pc-atajos',t:'PC. Atajos del computador',d:'Ctrl+K, teclas rápidas, clic derecho, selección, panel de detalle y arrastrar archivos.'},
+ {b:3,id:'pc-planilla',t:'PC. Planilla, reporte anual y banco',d:'Los 12 meses en una tabla, el informe del año y conciliar el extracto del banco.'},
+ {b:3,id:'pc-panel',t:'PC. Plantilla, panel y respaldo en carpeta',d:'El mes siguiente en un clic, ordenar el Resumen y copia diaria a Drive u OneDrive.'}
 ];
 /* Bloques de la lista: 0 = la app completa (los 13 primeros), 1 = Herramientas, 2 = Asistentes */
 const BLOQUES=[
  {t:'La app paso a paso',d:'13 videos para conocer todo lo que hace la app.'},
- {t:'Herramientas',d:'6 videos: una herramienta por video.'},
- {t:'Asistentes',d:'7 videos: un asistente por video.'},
- {t:'Computador',d:'1 video: atajos y trucos solo para el computador.'}
+ {t:'Herramientas',d:'7 videos: una herramienta por video.'},
+ {t:'Asistentes',d:'9 videos sobre los asistentes.'},
+ {t:'Computador',d:'3 videos: atajos y herramientas solo para el computador.'}
 ];
 const esPC=()=>window.matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches;   /* el bloque «Computador» solo se muestra en PC */
 const nVideos=()=>VIDEOS.filter(v=>v.b!==3||esPC()).length;
