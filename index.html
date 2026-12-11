@@ -951,6 +951,7 @@ body.lgOn #login .loginbox{position:relative; z-index:2; background:transparent;
 body.lgOn .lgHead{display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; margin:8px 0 10px}
 .lgHead img{width:min(104px,24vw); height:auto; aspect-ratio:1; border-radius:24px; box-shadow:0 10px 24px rgba(0,0,0,.4)}
 .firmaDvo{display:block; font-size:11.5px; line-height:1.45; opacity:.8; margin-top:4px} .firmaDvo i{font-style:italic; opacity:.9}
+.versoLogin{margin:10px 0 2px; font-size:12px; line-height:1.45; font-style:italic; text-align:center; opacity:.75}
 .firmaHero{margin-top:14px; font-size:12.5px}
 .lgHead b{font-size:26px; letter-spacing:-.01em} .lgHead b span{color:#f28c28} .lgHead small{font-size:13px; opacity:.85}
 body.lgOn #login .loginbox h2{color:#fff; font-size:17px; margin-top:4px}
@@ -1225,7 +1226,7 @@ body.kitPrint .hpAtajos{display:none}
     <h1>Cimenta</h1>
     <p class="sub">Tu hogar, tu dinero, con propósito</p>
     <p class="lead">El cuaderno digital para llevar al día el dinero de tu casa, a tu ritmo y con una palabra que reconfortará tu día.</p>
-    <p class="firmaDvo firmaHero">por D.V.O · Dios, Viera, Ollarves<br><i>«Si Dios no construye la casa, en vano trabajan los que la edifican» · Salmo 127:1</i></p>
+    <p class="firmaDvo firmaHero">creado por: D.V.O<br><i>«Si Dios no construye la casa, en vano trabajan los que la edifican» · Salmo 127:1</i></p>
   </div>
   <ul>
     <li><i>✓</i>Mensual, quincenal o semanal: tú eliges</li>
@@ -1246,11 +1247,12 @@ body.kitPrint .hpAtajos{display:none}
 <div id="login" class="center auth" hidden>
   <div class="gBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><svg class="gLine" viewBox="0 0 290 300" preserveAspectRatio="none"><polyline pathLength="100" points="30,230 75,170 120,200 165,120 210,150 255,40" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="255" cy="40" r="7" fill="#fff"/></svg></div>
   <form class="loginbox" id="loginForm">
-    <div class="lgHead"><img src="icon-192.png" alt=""><b>Cimenta</b><small>Tu hogar, tu dinero, con propósito</small><span class="firmaDvo">por D.V.O · Dios, Viera, Ollarves<br><i>«Si Dios no construye la casa, en vano trabajan los que la edifican» · Salmo 127:1</i></span></div>
+    <div class="lgHead"><img src="icon-192.png" alt=""><b>Cimenta</b><small>Tu hogar, tu dinero, con propósito</small><span class="firmaDvo">creado por: D.V.O</span></div>
     <h2 id="authTitle">Ingresar</h2>
     <label>Correo <input type="email" id="lEmail" autocomplete="username" required></label>
     <label>Clave <input type="password" id="lPass" autocomplete="current-password" required minlength="6"></label>
     <button class="btn primary" id="lBtn" type="submit">Entrar</button>
+    <p class="versoLogin">«Si Dios no construye la casa, en vano trabajan los que la edifican» · Salmo 127:1</p>
     <p class="err" id="lErr" role="alert"></p>
     <button class="link" id="lReset" type="button">Olvidé mi clave</button>
     <button class="link" id="lRecover" type="button">Recuperar mis datos con mi respaldo (.json)</button>
