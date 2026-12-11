@@ -2,8 +2,11 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.33.0';
+const APP_VERSION='2.34.0';
 const NOVEDADES=[
+ {v:'2.34.0', fecha:'11 dic 2026', items:[
+  'La app tiene nombre nuevo: «Finanzas del Hogar en Orden» (en el ícono del teléfono: «Hogar en Orden») y un lema nuevo: «Tu hogar, tu dinero, con propósito». Todo lo demás sigue igual: tus datos, tu clave y tus respaldos no cambian'
+ ]},
  {v:'2.33.0', fecha:'11 dic 2026', items:[
   'Fotos y PDF de tickets más confiables: al tomar una foto o elegir un archivo, la app busca primero el QR de la factura electrónica (también en tickets largos y en PDF). Si lo encuentra, el monto y la fecha salen exactos',
   'Si no hay QR, la app lee el texto como antes, pero ahora marca el monto en naranja como «sugerido» y te avisa que lo compares con el ticket. En Compras, el total del QR sirve para comprobar la suma de los productos'

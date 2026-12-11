@@ -1,8 +1,8 @@
 {
   "id": ".",
-  "name": "Libro de Finanzas",
-  "short_name": "Libro Finanzas",
-  "description": "Un hogar organizado con propósito: ingresos y egresos de tu casa, por mes, quincena o semana.",
+  "name": "Finanzas del Hogar en Orden",
+  "short_name": "Hogar en Orden",
+  "description": "Tu hogar, tu dinero, con propósito: ingresos y egresos de tu casa, por mes, quincena o semana.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

@@ -180,7 +180,7 @@ async function lkHash(pin,salt){
 function lkNativo(){ try{ return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()); }catch(e){ return false; } }
 function lkPlugin(){ /* la app carga la web desde internet: el puente nativo solo ofrece Capacitor.Plugins (no registerPlugin) */ const P=(Capacitor.Plugins||{}).BiometricAuthNative; if(P) return P; if(Capacitor.registerPlugin) return Capacitor.registerPlugin('BiometricAuthNative'); throw new Error('sin-plugin'); }
 async function lkNativoAuth(){
-  await lkPlugin().internalAuthenticate({reason:'Desbloquear Libro de Finanzas',androidTitle:'Libro de Finanzas',androidSubtitle:'Usa tu huella, rostro, patrón o PIN del teléfono',allowDeviceCredential:true,androidConfirmationRequired:false,cancelTitle:'Cancelar'});
+  await lkPlugin().internalAuthenticate({reason:'Desbloquear Finanzas del Hogar en Orden',androidTitle:'Finanzas del Hogar en Orden',androidSubtitle:'Usa tu huella, rostro, patrón o PIN del teléfono',allowDeviceCredential:true,androidConfirmationRequired:false,cancelTitle:'Cancelar'});
 }
 async function lkBioOk(){
   if(lkNativo()){ try{ const r=await lkPlugin().checkBiometry(); return !!(r&&(r.isAvailable||r.deviceIsSecure)); }catch(e){ return false; } }
@@ -189,8 +189,8 @@ async function lkBioOk(){
 async function lkBioRegistrar(){
   if(lkNativo()){ await lkNativoAuth(); return 'native'; }
   const c=await navigator.credentials.create({publicKey:{
-    challenge:lkRand(32), rp:{name:'Libro de Finanzas'},
-    user:{id:lkRand(16),name:'hogar',displayName:'Libro de Finanzas'},
+    challenge:lkRand(32), rp:{name:'Finanzas del Hogar en Orden'},
+    user:{id:lkRand(16),name:'hogar',displayName:'Finanzas del Hogar en Orden'},
     pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
     authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},
     timeout:60000}});
@@ -326,7 +326,7 @@ function dpDesafio(e){
   const hint=(res.hints||[]).find(h=>h.factorId==='totp');
   if(!hint) return Promise.reject(e);
   return new Promise((ok,no)=>{
-    const w=el('div'); const p=el('p'); p.textContent='Abre tu app autenticadora y escribe el código de 6 números de «Libro de Finanzas».'; w.append(p);
+    const w=el('div'); const p=el('p'); p.textContent='Abre tu app autenticadora y escribe el código de 6 números de «Finanzas del Hogar en Orden».'; w.append(p);
     const inp=el('input','txt'); inp.type='text'; inp.inputMode='numeric'; inp.maxLength=6; inp.autocomplete='one-time-code'; inp.setAttribute('aria-label','Código de 6 números'); inp.style.cssText='width:100%; box-sizing:border-box; font-size:22px; letter-spacing:.3em; text-align:center';
     const er=el('p','err'); er.style.minHeight='1.2em'; w.append(inp,er);
     let ocupado=false;
@@ -348,7 +348,7 @@ async function dpActivar(onListo){
   let secret;
   try{ secret=await AU.TotpMultiFactorGenerator.generateSecret(await AU.multiFactor(user).getSession()); }
   catch(e){ toast(dpError(e)); return; }
-  const url=secret.generateQrCodeUrl(user.email||'cuenta','Libro de Finanzas');
+  const url=secret.generateQrCodeUrl(user.email||'cuenta','Finanzas del Hogar en Orden');
   const w=el('div');
   const ol=el('ol'); ol.style.cssText='margin:0 0 10px; padding-left:20px';
   ['Instala una app autenticadora en tu teléfono (Google Authenticator, Microsoft Authenticator, Authy…).',

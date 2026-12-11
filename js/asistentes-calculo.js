@@ -206,7 +206,7 @@ function repMesDatos(id){
           anterior:ta?{id:ant,egresos:ta.egresos,ingresos:ta.ingresos,balance:ta.balance}:null};
 }
 function repMesTexto(d){
-  let t='Libro de Finanzas — '+monthLabel(d.id)+'\n';
+  let t='Finanzas del Hogar en Orden — '+monthLabel(d.id)+'\n';
   t+='Ingresos: '+cf.format(d.ingresos)+'\nEgresos: '+cf.format(d.egresos)+'\nFondo de emergencia: '+cf.format(d.fondo)+'\nBalance: '+cf.format(d.balance)+'\n';
   if(d.anterior&&d.anterior.egresos>0){ const dif=d.egresos-d.anterior.egresos; t+='Contra '+monthLabel(d.anterior.id)+': gastaste '+(dif>=0?'+':'−')+cf.format(Math.abs(dif))+' ('+(dif>=0?'más':'menos')+').\n'; }
   if(d.cats.length){ t+='\nEn qué se fue el dinero:\n'; d.cats.slice(0,3).forEach(([c,v])=>{ t+='· '+c+': '+cf.format(v)+'\n'; }); }

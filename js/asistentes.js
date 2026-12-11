@@ -146,7 +146,7 @@ async function cpResumenImagenes(nombre,lin,desde,hasta){
       g.fillStyle='#1f3a5f'; g.fillRect(30,y,W-60,110);
       g.fillStyle='#fff'; g.font='700 38px sans-serif'; g.fillText(lin.total>0.005?'TOTAL A PAGAR':(lin.total<-0.005?'SALDO A TU FAVOR':'ESTÁS AL DÍA'),55,y+68);
       g.textAlign='right'; g.font='700 50px sans-serif'; g.fillText(cf.format(Math.abs(lin.total)),W-55,y+72); g.textAlign='left';
-      g.fillStyle='#98a2b3'; g.font='400 24px sans-serif'; g.fillText('Libro de Finanzas',50,y+160);
+      g.fillStyle='#98a2b3'; g.font='400 24px sans-serif'; g.fillText('Finanzas del Hogar en Orden',50,y+160);
     }
     blobs.push(await new Promise(res=>c.toBlob(res,'image/png')));
   }
@@ -170,7 +170,7 @@ async function cpAvisoProgramar(){
   const L=cpAvisoPlugin(); if(!L) return false;
   const ids=[1,2,3,4].map(i=>({id:7100+i}));
   try{ await L.cancel({notifications:ids}); }catch(e){}
-  await L.schedule({notifications:cpAvisoFechas().map((at,i)=>({id:7101+i,title:'Libro de Finanzas',body:'Hoy toca mandar el resumen de gastos compartidos.',schedule:{at,allowWhileIdle:true}}))});
+  await L.schedule({notifications:cpAvisoFechas().map((at,i)=>({id:7101+i,title:'Hogar en Orden',body:'Hoy toca mandar el resumen de gastos compartidos.',schedule:{at,allowWhileIdle:true}}))});
   return true;
 }
 async function cpAvisoActivar(){
@@ -354,7 +354,7 @@ function kitCompartidos(v){
     row.append(tx,pb); c3.append(row);
   });
   const tools=el('div','tools');
-  if(r.mov.length){ const sb=el('button','btn'); sb.type='button'; sb.textContent='Compartir resumen'; sb.addEventListener('click',()=>kitCompartirTexto('Gastos compartidos — Libro de Finanzas\n'+r.mov.map(m=>nom(m.de)+' le paga '+cf.format(m.m)+' a '+nom(m.a)).join('\n'),'Gastos compartidos')); tools.append(sb); }
+  if(r.mov.length){ const sb=el('button','btn'); sb.type='button'; sb.textContent='Compartir resumen'; sb.addEventListener('click',()=>kitCompartirTexto('Gastos compartidos — Finanzas del Hogar en Orden\n'+r.mov.map(m=>nom(m.de)+' le paga '+cf.format(m.m)+' a '+nom(m.a)).join('\n'),'Gastos compartidos')); tools.append(sb); }
   c3.append(tools);
   /* gastos que se repiten cada mes */
   if((extras.cpRepite||[]).length){
@@ -475,8 +475,8 @@ function repMesHTML(d){
   const td='style="padding:6px 8px; border-bottom:1px solid #e4e8f0; text-align:right"', tdl='style="padding:6px 8px; border-bottom:1px solid #e4e8f0; text-align:left"';
   const mx=Math.max(1,...d.cats.map(([,x])=>x));
   let h='<div style="font-family:Arial,Helvetica,sans-serif; color:#111827; background:#fff; padding:28px">'+
-   '<h1 style="margin:0; color:#0f2a52; font-size:26px">Libro de Finanzas — '+esc(monthLabel(d.id))+'</h1>'+
-   '<p style="margin:4px 0 18px; color:#5d6679; font-size:13px">Un hogar organizado con propósito · Generado el '+esc(new Date().toLocaleDateString('es-AR'))+'</p>'+
+   '<h1 style="margin:0; color:#0f2a52; font-size:26px">Finanzas del Hogar en Orden — '+esc(monthLabel(d.id))+'</h1>'+
+   '<p style="margin:4px 0 18px; color:#5d6679; font-size:13px">Tu hogar, tu dinero, con propósito · Generado el '+esc(new Date().toLocaleDateString('es-AR'))+'</p>'+
    '<table style="width:100%; border-collapse:collapse; font-size:14px; margin-bottom:16px"><tr>'+
    [['Ingresos',d.ingresos],['Egresos',d.egresos],['Fondo de emergencia',d.fondo],['Balance',d.balance]].map(([l,x])=>'<td style="padding:10px; background:#eef2f9; width:25%"><div style="font-size:12px; color:#5d6679">'+l+'</div><b style="font-size:16px">'+esc(cf.format(x))+'</b></td>').join('<td style="width:6px"></td>')+'</tr></table>';
   if(d.anterior&&d.anterior.egresos>0){ const dif=d.egresos-d.anterior.egresos; h+='<p style="font-size:13px">Contra '+esc(monthLabel(d.anterior.id))+': gastaste <b>'+(dif>=0?'▲ ':'▼ ')+esc(cf.format(Math.abs(dif)))+'</b> '+(dif>=0?'más':'menos')+'.</p>'; }

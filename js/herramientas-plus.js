@@ -569,7 +569,7 @@ async function hpAvisosProgramar(){
   const ids=Array.from({length:40},(_,i)=>({id:7300+i}));
   try{ await L.cancel({notifications:ids}); }catch(e){}
   const hoy=new Date(), lista=hpVencimientos(30).filter(x=>!x.atras); const nots=[];
-  lista.slice(0,38).forEach((x,i)=>{ const [y,m,d]=x.fecha.split('-').map(Number); const at=new Date(y,m-1,d,9,0,0); if(at.getTime()>hoy.getTime()) nots.push({id:7300+i,title:'Libro de Finanzas',body:x.t+' vence hoy.',schedule:{at,allowWhileIdle:true}}); });
+  lista.slice(0,38).forEach((x,i)=>{ const [y,m,d]=x.fecha.split('-').map(Number); const at=new Date(y,m-1,d,9,0,0); if(at.getTime()>hoy.getTime()) nots.push({id:7300+i,title:'Hogar en Orden',body:x.t+' vence hoy.',schedule:{at,allowWhileIdle:true}}); });
   if(nots.length) await L.schedule({notifications:nots}); return true;
 }
 async function hpAvisosActivar(){
@@ -596,7 +596,7 @@ KIT.push({k:'venc',ic:'kAlerta',n:'Avisos de vencimientos',d:'Qué vence hoy, ma
 setTimeout(()=>{
   try{
     if(!hpLS('avisoVenc',false)||!ready) return;
-    const l=hpVencimientos(1); if(l.length){ toast(hpAvisoTexto(l)); if(!cpAvisoPlugin()&&'Notification' in window&&Notification.permission==='granted'&&document.visibilityState==='hidden') new Notification('Libro de Finanzas',{body:hpAvisoTexto(l)}); }
+    const l=hpVencimientos(1); if(l.length){ toast(hpAvisoTexto(l)); if(!cpAvisoPlugin()&&'Notification' in window&&Notification.permission==='granted'&&document.visibilityState==='hidden') new Notification('Hogar en Orden',{body:hpAvisoTexto(l)}); }
     if(cpAvisoPlugin()) hpAvisosProgramar();
   }catch(e){}
 },9000);
