@@ -458,7 +458,7 @@ function reporteAnualHTML(rows,T,y){
   const u=rows.filter(r=>r.t); const mp=mejorPeor(rows);
   const td='style="padding:6px 8px; border-bottom:1px solid #e4e8f0; text-align:right"', tdl='style="padding:6px 8px; border-bottom:1px solid #e4e8f0; text-align:left"';
   let h='<div style="font-family:Arial,Helvetica,sans-serif; color:#111827; background:#fff; padding:28px">'+
-   '<h1 style="margin:0; color:#0f2a52; font-size:26px">Finanzas del Hogar en Orden — Reporte '+esc(y)+'</h1>'+
+   '<h1 style="margin:0; color:#0f2a52; font-size:26px">Cimenta — Reporte '+esc(y)+'</h1>'+
    '<p style="margin:4px 0 18px; color:#5d6679; font-size:13px">Tu hogar, tu dinero, con propósito · Generado el '+esc(new Date().toLocaleDateString('es-AR'))+'</p>'+
    '<table style="width:100%; border-collapse:collapse; font-size:14px; margin-bottom:16px"><tr>'+
    [['Ingresos del año',T.ingresos],['Egresos del año',T.egresos],['Fondo de emergencia',T.fondo],['Balance del año',T.balance]].map(([l,v])=>'<td style="padding:10px; background:#eef2f9; border-radius:6px; width:25%"><div style="font-size:12px; color:#5d6679">'+l+'</div><b style="font-size:16px">'+esc(cf.format(v))+'</b></td>').join('<td style="width:6px"></td>')+'</tr></table>'+

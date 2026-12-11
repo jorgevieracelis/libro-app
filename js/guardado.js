@@ -223,7 +223,7 @@ function diagTexto(){
   const sig={'página':'cargar Firebase (necesita internet)','boot':'cargar Firebase (necesita internet)','firebase cargado':'tu sesión (entrar con tu cuenta)','sesión':'buscar tu hogar','hogar (guardado)':'la llave de cifrado de este teléfono','hogar (servidor)':'la llave de cifrado de este teléfono','llave de cifrado':'leer tus datos del servidor','app lista':'(ya abrió)'};
   const u=ARR_T.length?ARR_T[ARR_T.length-1][0]:'página';
   const L=[];
-  L.push('Finanzas del Hogar en Orden — diagnóstico');
+  L.push('Cimenta — diagnóstico');
   L.push('Versión: '+(typeof APP_VERSION!=='undefined'?APP_VERSION:'?')+(typeof lkNativo==='function'&&lkNativo()?' (app Android)':' (navegador)'));
   L.push('Hora: '+new Date().toLocaleString('es-AR')+' · abierta hace '+Math.round(performance.now()/1000)+' s');
   L.push('Internet del teléfono: '+(navigator.onLine?'sí':'NO'));
@@ -241,7 +241,7 @@ function diagAbrir(){
   const t=diagTexto(); const w=el('div');
   const pre=el('pre'); pre.textContent=t; pre.style.cssText='white-space:pre-wrap; font-size:12px; margin:0 0 10px; max-height:46vh; overflow:auto';
   const cp=el('button','btn'); cp.type='button'; cp.textContent='Copiar informe';
-  cp.addEventListener('click',async()=>{ if(typeof kitCompartirTexto==='function') kitCompartirTexto(t,'Diagnóstico Finanzas del Hogar en Orden'); else { try{ await navigator.clipboard.writeText(t); toast('Copiado'); }catch(e){ toast('No se pudo copiar'); } } });
+  cp.addEventListener('click',async()=>{ if(typeof kitCompartirTexto==='function') kitCompartirTexto(t,'Diagnóstico Cimenta'); else { try{ await navigator.clipboard.writeText(t); toast('Copiado'); }catch(e){ toast('No se pudo copiar'); } } });
   w.append(pre,cp);
   modal('Diagnóstico de carga',w,[{label:'Cerrar'}]);
 }

@@ -22,7 +22,7 @@ function sbTituloDe(t){
 function renderSidebar(){
   const sb=document.getElementById('sidebar'); if(!sb) return;
   sb.replaceChildren();
-  const lg=el('div','sbLogo'); const im=el('img'); im.src='icon-192.png'; im.alt=''; const tx=el('div','sbLogoTx'); const b=el('b'); b.textContent='Finanzas del Hogar en Orden'; const sm=el('small'); sm.textContent='Tu hogar, tu dinero, con propósito'; tx.append(b,sm); lg.append(im,tx); sb.append(lg);
+  const lg=el('div','sbLogo'); const im=el('img'); im.src='icon-192.png'; im.alt=''; const tx=el('div','sbLogoTx'); const b=el('b'); b.textContent='Cimenta'; const sm=el('small'); sm.textContent='Tu hogar, tu dinero, con propósito'; tx.append(b,sm); lg.append(im,tx); sb.append(lg);
   SB_GRUPOS.forEach(gr=>{
     const h=el('div','sbGrp'); h.textContent=gr.t; sb.append(h);
     gr.items.forEach(it=>{

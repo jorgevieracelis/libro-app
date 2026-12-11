@@ -2,7 +2,7 @@
 /* Videos de ayuda: 26 videos cortos con voz y subtítulos (carpeta videos/ del sitio). Se ven con el reproductor del teléfono;
    hace falta internet para verlos (no se guardan en el teléfono). Más → Videos de ayuda. */
 const VIDEOS=[
- {id:'por-que-libro-de-finanzas',t:'Lo mejor de la app (minuto y medio)',d:'Un vistazo a lo que hace distinta a Finanzas del Hogar en Orden.'},
+ {id:'por-que-libro-de-finanzas',t:'Lo mejor de la app (minuto y medio)',d:'Un vistazo a lo que hace distinta a Cimenta.'},
  {id:'conoce-la-app',t:'1. Conoce la app',d:'Resumen, Libro, Compras, Calendario y Más.'},
  {id:'anotar-gastos',t:'2. Anota tus ingresos y gastos',d:'Libro, categorías, pagado, deslizar y compra rápida con nota.'},
  {id:'comprobantes-y-tickets',t:'3. Comprobantes y tickets',d:'Carga pagos de tu billetera virtual o banco (cámara, foto o PDF) y tickets del súper.'},

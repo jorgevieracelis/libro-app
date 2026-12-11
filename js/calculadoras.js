@@ -177,7 +177,7 @@ function buildCalculadoras(){
 /* ---------- Resumen del año para compartir (texto) ---------- */
 function resumenAnualTexto(rows,T,y){
   const u=rows.filter(r=>r.t);
-  let t='Finanzas del Hogar en Orden — Resumen '+y+'\n';
+  let t='Cimenta — Resumen '+y+'\n';
   t+='Ingresos: '+cf.format(T.ingresos)+'\nEgresos: '+cf.format(T.egresos)+'\nFondo de emergencia: '+cf.format(T.fondo)+'\nBalance: '+cf.format(T.balance)+'\n';
   if(u.length){
     t+='\nMes por mes:\n';
@@ -189,7 +189,7 @@ function resumenAnualTexto(rows,T,y){
 async function compartirResumenAnual(rows,T,y){
   const texto=resumenAnualTexto(rows,T,y);
   if(navigator.share){
-    try{ await navigator.share({title:'Resumen '+y+' · Finanzas del Hogar en Orden',text:texto}); return; }
+    try{ await navigator.share({title:'Resumen '+y+' · Cimenta',text:texto}); return; }
     catch(e){ if(e&&e.name==='AbortError') return; }
   }
   try{ await navigator.clipboard.writeText(texto); toast('Resumen copiado: pégalo en WhatsApp, correo o notas'); }

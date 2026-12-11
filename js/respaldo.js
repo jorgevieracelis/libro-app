@@ -33,7 +33,7 @@ async function shareBackup(){
     try{ ok=!navigator.canShare || navigator.canShare({files:[file]}); }catch(e){ ok=false; }
     if(!ok) continue;
     try{
-      await navigator.share({files:[file],title:'Respaldo Finanzas del Hogar en Orden',text:'Respaldo de Finanzas del Hogar en Orden'});
+      await navigator.share({files:[file],title:'Respaldo Cimenta',text:'Respaldo de Cimenta'});
       marcarRespaldo(); toast('Respaldo enviado. Revisa que quedó guardado donde lo elegiste.');
       return;
     }catch(e){
@@ -43,7 +43,7 @@ async function shareBackup(){
   /* Último recurso: compartir el contenido como texto (WhatsApp, correo, notas) */
   if(f.text.length<400000){
     try{
-      await navigator.share({title:'Respaldo Finanzas del Hogar en Orden '+f.name,text:f.text});
+      await navigator.share({title:'Respaldo Cimenta '+f.name,text:f.text});
       marcarRespaldo(); toast('Respaldo enviado como texto. Guárdalo con extensión .json si lo vas a importar.');
       return;
     }catch(e){ if(e&&e.name==='AbortError') return; }

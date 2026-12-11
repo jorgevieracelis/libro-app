@@ -2,8 +2,11 @@
 /* Novedades, ventanas, instalación, ingreso y registro */
 /* ---------- Versión y novedades ---------- */
 /* Para cada mejora nueva: subir APP_VERSION, agregar una entrada ARRIBA de NOVEDADES y subir el service worker. */
-const APP_VERSION='2.34.0';
+const APP_VERSION='2.35.0';
 const NOVEDADES=[
+ {v:'2.35.0', fecha:'11 dic 2026', items:[
+  'La app se llama ahora «Cimenta» (finanzas del hogar con propósito), firmada por D.V.O: Dios, Viera, Ollarves, las tres partes primordiales de la familia. «Si Dios no construye la casa, en vano trabajan los que la edifican» (Salmo 127:1). Tus datos, tu clave y tus respaldos no cambian'
+ ]},
  {v:'2.34.0', fecha:'11 dic 2026', items:[
   'La app tiene nombre nuevo: «Finanzas del Hogar en Orden» (en el ícono del teléfono: «Hogar en Orden») y un lema nuevo: «Tu hogar, tu dinero, con propósito». Todo lo demás sigue igual: tus datos, tu clave y tus respaldos no cambian'
  ]},

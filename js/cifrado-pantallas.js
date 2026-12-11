@@ -101,11 +101,11 @@ function e2eMostrarCodigo(cod,siguiente){
   bC.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(e2eFmtCod(cod)); toast('Código copiado'); }catch(e){ toast('No se pudo copiar: anótalo a mano'); } });
   const bD=el('button','btn'); bD.type='button'; bD.textContent='Descargar (.txt)';
   bD.addEventListener('click',()=>{
-    const txt='Finanzas del Hogar en Orden — código de recuperación\n\nGuárdalo en un lugar seguro. Con este código puedes volver a abrir tus datos si olvidas la clave del hogar.\n\n'+e2eFmtCod(cod)+'\n';
+    const txt='Cimenta — código de recuperación\n\nGuárdalo en un lugar seguro. Con este código puedes volver a abrir tus datos si olvidas la clave del hogar.\n\n'+e2eFmtCod(cod)+'\n';
     const a=el('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'})); a.download='codigo-recuperacion-libro-de-finanzas.txt'; document.body.append(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
   });
   const bS=el('button','btn'); bS.type='button'; bS.textContent='Compartir';
-  bS.addEventListener('click',async()=>{ try{ await navigator.share({title:'Código de recuperación — Finanzas del Hogar en Orden',text:'Código de recuperación de Finanzas del Hogar en Orden (guárdalo en un lugar seguro): '+e2eFmtCod(cod)}); }catch(e){ if(!e||e.name!=='AbortError') toast('No se pudo compartir: usa Copiar'); } });
+  bS.addEventListener('click',async()=>{ try{ await navigator.share({title:'Código de recuperación — Cimenta',text:'Código de recuperación de Cimenta (guárdalo en un lugar seguro): '+e2eFmtCod(cod)}); }catch(e){ if(!e||e.name!=='AbortError') toast('No se pudo compartir: usa Copiar'); } });
   if(navigator.share) fila.append(bC,bS,bD); else fila.append(bC,bD);
   box.append(fila);
   const lab=el('label'); lab.style.cssText='display:flex; gap:8px; align-items:flex-start; text-align:left; font-size:13px';

@@ -1,7 +1,7 @@
 {
   "id": ".",
-  "name": "Finanzas del Hogar en Orden",
-  "short_name": "Hogar en Orden",
+  "name": "Cimenta: finanzas del hogar",
+  "short_name": "Cimenta",
   "description": "Tu hogar, tu dinero, con propósito: ingresos y egresos de tu casa, por mes, quincena o semana.",
   "start_url": ".",
   "scope": ".",
